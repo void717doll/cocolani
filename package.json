@@ -1,17 +1,19 @@
 {
-  "name": "palm-cove",
+  "name": "cocolani",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "test": "node --experimental-strip-types --test tests/*.mjs",
-    "build": "tsc && vite build"
+    "build": "tsc && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/nunito": "^6.0.1",
-    "pixi.js": "^8.24.0"
+    "pixi.js": "^8.24.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
+    "@types/ws": "^8.18.2",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"
   }

@@ -3,9 +3,10 @@ import { items } from './items'
 import { state } from './state'
 
 export async function createAvatar() {
-  const [bodySheet, outfits] = await Promise.all([
+  const [bodySheet, outfits, characters] = await Promise.all([
     Assets.load<Spritesheet>('/sheets/avatar.json'),
     Assets.load<Spritesheet>('/sheets/outfits.json'),
+    Assets.load<Spritesheet>('/sheets/characters.json'),
   ])
   const actor = new Container()
   const body = new Sprite(bodySheet.textures['avatar-0-0'])
@@ -16,6 +17,7 @@ export async function createAvatar() {
   body.position.set(118, 40)
   layers.addChild(body)
   let facing = 0
+  let look = state.look
   const gear = (['hair', 'hat', 'hand'] as const).map(slot => {
     const sprite = layers.addChild(new Sprite())
     // all outfit frames share a padded registration point, including long hair and balloons.
@@ -25,13 +27,15 @@ export async function createAvatar() {
 
   function pose(direction: number, frame = 0) {
     facing = direction
-    body.texture = bodySheet.textures['avatar-' + direction + '-' + frame]
+    const key = '-' + direction + '-' + frame
+    body.texture = look === '1M' ? bodySheet.textures['avatar' + key] : characters.textures['avatar' + look + key]
     for (const part of gear) {
       if (part.id) part.sprite.texture = outfits.textures[part.id + '-' + direction]
     }
   }
 
-  function dress(equipped = state.equipped) {
+  function dress(equipped = state.equipped, appearance = state.look) {
+    look = appearance
     for (const part of gear) {
       const item = items.find(i => i.slot === part.slot && i.id === equipped[part.slot])
       part.id = item?.id ?? ''

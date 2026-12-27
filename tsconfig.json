@@ -9,5 +9,5 @@
     "resolveJsonModule": true,
     "skipLibCheck": true
   },
-  "include": ["src/*.ts"]
+  "include": ["src/*.ts", "server.ts", "vite.config.ts"]
 }

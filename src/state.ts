@@ -1,6 +1,7 @@
 import type { Item } from './items'
 
 type GameState = {
+  look: string
   coins: number
   owned: string[]
   equipped: Partial<Record<'hat' | 'hand' | 'hair', string>>
@@ -10,10 +11,11 @@ type GameState = {
 const key = 'cocolani.save.v1'
 
 function load(): GameState {
-  const game: GameState = { coins: 500, owned: [], equipped: {}, decor: [] }
+  const game: GameState = { look: '1M', coins: 500, owned: [], equipped: {}, decor: [] }
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (!saved) return game
+    if (['1M', '1F', '2M', '2F'].includes(saved.look)) game.look = saved.look
     if (Number.isSafeInteger(saved.coins) && saved.coins >= 0) game.coins = saved.coins
     if (Array.isArray(saved.owned)) {
       game.owned = saved.owned.filter((id: unknown) => typeof id === 'string')
@@ -76,5 +78,10 @@ export function remove(item: Item) {
 export function collect(amount: number) {
   if (!Number.isSafeInteger(amount) || amount <= 0) return
   state.coins += amount
+  save()
+}
+
+export function changeLook(look: string) {
+  state.look = look
   save()
 }

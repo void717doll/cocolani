@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { items } from '../src/items.ts'
 
 function sheet(name) {
@@ -42,4 +42,12 @@ test('room textures, collision maps and exit destinations exist', () => {
     if (room.front) assert.ok(existsSync(base + '-front.webp'), id)
     for (const next of Object.values(room.exits)) assert.ok(rooms[next], next)
   }
+})
+
+test('the browser package only contains static art, audio and atlas data', () => {
+  for (const file of readdirSync('public', { recursive: true, withFileTypes: true })) {
+    if (file.isFile()) assert.match(file.name, /\.(png|webp|json|mp3)$/)
+  }
+  assert.equal(Object.keys(sheet('characters')).length, 300)
+  assert.ok(sheet('arcade').temple)
 })

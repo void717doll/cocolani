@@ -14,7 +14,7 @@ main {
   container-type: inline-size;
   background: #153c2d;
 }
-canvas, #world { position: absolute; inset: 0; width: 100%; height: 100% }
+#world canvas, #world { position: absolute; inset: 0; width: 100%; height: 100% }
 canvas { touch-action: none }
 button { font: inherit; cursor: pointer; padding: 0; background: transparent; border: none }
 nav button, #balance, #location, form, #notice, #bubble, #hint { position: absolute; font-size: 1.45cqw }

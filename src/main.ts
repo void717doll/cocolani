@@ -1,8 +1,11 @@
+import { connectGuests } from './guests'
+import { interactTutorial, tutorialAt } from './tutorial'
+import { activitiesMenu, enterRoom, personAt, talk, toggleSound } from './activities'
 import './style.css'
 import { Application, Assets, Container, Sprite, Texture, type Spritesheet } from 'pixi.js'
 import { createAvatar } from './avatar'
 import { items, type Item } from './items'
-import { collect, place, state } from './state'
+import { collect, place, state, changeLook } from './state'
 import { rooms, showMap } from './map'
 import { catalog } from './catalog'
 import { gather, progress } from './quest'
@@ -22,6 +25,7 @@ const home = 'home_tribe1_interior'
 const market = 'jungle_village'
 let player: Awaited<ReturnType<typeof createAvatar>>
 let decor: Spritesheet
+let guests: ReturnType<typeof connectGuests>
 let nav: ReturnType<typeof navigation>
 let room = ''
 let loading = false
@@ -74,6 +78,7 @@ function drawDecor() {
 function refresh() {
   element('balance').textContent = String(state.coins)
   player.dress()
+  guests.publish(room, facing, 0)
   drawDecor()
   app.render()
 }
@@ -120,6 +125,7 @@ async function travel(id: string) {
     ])
     const previous = room
     room = id
+    enterRoom(id)
     nav = mask
     background.texture = back
     foreground.texture = front
@@ -181,7 +187,8 @@ function hover(event: PointerEvent) {
   if (loading || !room) return
   const p = point(event)
   const exit = rooms[room].exits[nav.at(p)]
-  const label = rooms[exit]?.name ?? (shopAt(p) ? 'Shop' : nearGem(p) ? 'Collect gem' : '')
+  const part = room === 'tutorial_island' ? tutorialAt(p.x, p.y) : undefined
+  const label = part ?? rooms[exit]?.name ?? personAt(p.x, p.y)?.name ?? (shopAt(p) ? 'Shop' : nearGem(p) ? 'Collect gem' : '')
   hint.hidden = !label
   hint.textContent = label
   hint.style.left = Math.max(10, Math.min(90, (p.x + scene.x) / 9.25)) + '%'
@@ -200,6 +207,9 @@ function move(event: PointerEvent) {
     refresh()
     return
   }
+  if (room === 'tutorial_island' && interactTutorial(p.x, p.y, message, () => travel(market))) return
+  const person = personAt(p.x, p.y)
+  if (person && !rooms[room].exits[hit]) return talk(person.id, () => openCatalog(shopHere()))
   const shop = shopAt(p)
   if (shop && !rooms[room].exits[hit]) return openCatalog(shop)
   const findGem = nearGem(p)
@@ -213,12 +223,17 @@ function move(event: PointerEvent) {
   app.start()
 }
 
+function animate(row: number, frame: number) {
+  player.pose(row, frame)
+  guests.publish(room, row, frame)
+}
+
 function update(dt: number) {
   elapsed += dt
   if (pan) camera(cameraX + pan * dt * 320, cameraY)
   if (wave > 0) {
     wave = Math.max(0, wave - dt)
-    player.pose(wave ? 8 : facing, wave ? Math.floor((1 - wave) * 12) : 0)
+    animate(wave ? 8 : facing, wave ? Math.floor((1 - wave) * 12) : 0)
   }
   if (path.length) {
     const actor = player.actor
@@ -227,7 +242,7 @@ function update(dt: number) {
     const step = walk(actor.x, actor.y, next.x, next.y, dt)
     actor.position.set(step.x, step.y)
     if (step.arrived) path.shift()
-    player.pose(facing, path.length ? 1 + Math.floor(elapsed * 21) % 10 : 0)
+    animate(facing, path.length ? 1 + Math.floor(elapsed * 21) % 10 : 0)
     const x = Math.min(actor.x - 130, Math.max(cameraX, actor.x - 770))
     camera(x, Math.min(actor.y - 110, Math.max(cameraY, actor.y - 430)))
     if (!path.length && pickup && gem.visible) {
@@ -256,15 +271,40 @@ function button(label: string, x: number, y: number, action: () => void) {
 
 function controls() {
   const map = () => showMap(room, travel)
-  button('Profile', 300, 42, () => message('Guest · ' + state.owned.length + ' items · ' + progress() + '/9 gems'))
+  button('Profile', 300, 42, () => {
+    const dialog = document.createElement('dialog')
+    dialog.className = 'activity'
+    const heading = document.createElement('header')
+    heading.textContent = 'Guest · ' + state.owned.length + ' items · ' + progress() + '/9 gems'
+    const close = document.createElement('button')
+    close.textContent = '×'
+    close.onclick = () => dialog.close()
+    heading.append(close)
+    dialog.append(heading)
+    for (const [look, label] of Object.entries({ '1M': 'Yeknom 1', '1F': 'Yeknom 2', '2M': 'Huhu 1', '2F': 'Huhu 2' })) {
+      const choice = document.createElement('button')
+      choice.textContent = label + (look === state.look ? ' ✓' : '')
+      choice.onclick = () => {
+        changeLook(look)
+        refresh()
+        dialog.close()
+      }
+      dialog.append(choice)
+    }
+    document.body.append(dialog)
+    dialog.onclose = () => dialog.remove()
+    dialog.showModal()
+  })
   button('Inventory', 339, 42, () => openCatalog(null))
   button('Map', 380, 42, map)
   button('Home', 594, 42, () => travel(home))
   button('Wave', 662, 42, () => {
     if (!path.length) { wave = 1; app.start() }
   })
+  button('Activities', 816, 23, () => activitiesMenu(() => openCatalog(shopHere())))
+  button('Sound', 845, 23, () => message(toggleSound() ? 'Sound on' : 'Sound off'))
   button('Travel', 763, 23, map)
-  button('Help', 788, 23, () => message('Click to walk. Use the map to travel and the coin purse to shop. Arrow keys scroll wide rooms.'))
+  button('Help', 788, 23, () => message('Click to walk. Click a character to talk. Use the map to travel, the purse to shop, and the yellow star for games. Arrow keys scroll.'))
   button('Fullscreen', 874, 23, () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())
   element('balance').onclick = () => openCatalog(shopHere())
   notice.onclick = cancel
@@ -286,6 +326,7 @@ function controls() {
     bubble.textContent = input.value.trim()
     input.value = ''
     bubble.hidden = !bubble.textContent
+    if (bubble.textContent) guests.send(bubble.textContent)
     clearTimeout(speechTimeout)
     speechTimeout = window.setTimeout(() => bubble.hidden = true, 4500)
   }
@@ -301,7 +342,8 @@ async function start() {
   gem.anchor.set(.5)
   gem.scale.set(.72)
   app.stage.addChild(scene, new Sprite(ui.textures.hud))
-  scene.addChild(background, furniture, gem, player.actor, foreground)
+  guests = connectGuests(player.actor, () => app.render())
+  scene.addChild(background, furniture, gem, guests.layer, player.actor, foreground)
   app.ticker.maxFPS = 21
   app.ticker.add(ticker => update(ticker.deltaMS / 1000))
   await travel(market)
