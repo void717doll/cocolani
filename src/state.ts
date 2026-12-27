@@ -1,6 +1,6 @@
 import type { Item } from './items'
 
-type GameState = {
+export type GameState = {
   look: string
   coins: number
   owned: string[]
@@ -40,6 +40,7 @@ function load(): GameState {
 export const state = load()
 
 function save() {
+  if (account) return
   try {
     localStorage.setItem(key, JSON.stringify(state))
   } catch {
@@ -51,6 +52,7 @@ export function buy(item: Item): boolean {
   if (state.owned.includes(item.id) || state.coins < item.price) return false
   state.coins -= item.price
   state.owned.push(item.id)
+  if (account) sendCommand('buy', {item: item.id})
   save()
   return true
 }
@@ -59,6 +61,7 @@ export function equip({ id, slot }: Item) {
   if (slot === 'decor' || !state.owned.includes(id)) return
   if (state.equipped[slot] === id) delete state.equipped[slot]
   else state.equipped[slot] = id
+  if (account) sendCommand('equip', {item: id})
   save()
 }
 
@@ -67,10 +70,12 @@ export function place(item: Item, x: number, y: number) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return
   state.decor = state.decor.filter(piece => piece.id !== item.id)
   state.decor.push({ id: item.id, x, y })
+  if (account) sendCommand('place', {item: item.id, x, y})
   save()
 }
 
 export function remove(item: Item) {
+  if (account) sendCommand('pack', {item: item.id})
   state.decor = state.decor.filter(piece => piece.id !== item.id)
   save()
 }
@@ -83,5 +88,35 @@ export function collect(amount: number) {
 
 export function changeLook(look: string) {
   state.look = look
+  if (account) sendCommand('look', {look})
   save()
+}
+
+export type Account = GameState & {
+  name: string, gems: number, day: string, scores: Record<string, number>,
+  friends: string[], requests: string[], blocked: string[],
+  offers: {id: number, sender: string, recipient: string, offered: string, wanted: string}[],
+  mail: {id: number, sender: string, body: string}[]
+}
+export let account: Account | null = null
+let connection: WebSocket | undefined
+
+export function bind(socket?: WebSocket) {
+  connection = socket
+}
+
+export function sendCommand(type: string, data: Record<string, unknown> = {}) {
+  if (connection?.readyState !== 1) return false
+  connection.send(JSON.stringify({ ...data, type }))
+  return true
+}
+
+export function playerKey(base: string) {
+  return account ? base + '.' + account.name : base
+}
+
+export function setAccount(profile: Account | null) {
+  account = profile
+  const { look, coins, owned, equipped, decor } = profile ?? load()
+  Object.assign(state, { look, coins, owned, equipped, decor })
 }
