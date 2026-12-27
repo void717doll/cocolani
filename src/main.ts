@@ -97,6 +97,8 @@ function updateChest() {
 }
 
 function refresh() {
+  const admin = document.querySelector<HTMLButtonElement>('[data-action="Admin"]')
+  if (admin) admin.hidden = !account?.admin
   updateChest()
   element('balance').textContent = String(state.coins)
   player.dress()
@@ -414,6 +416,14 @@ function controls() {
     main.style.setProperty('--hud-scale', String(scale))
     document.body.style.setProperty('--shop-scale', String(Math.min(innerWidth / 550, innerHeight / 408, Math.max(1, scale))))
   }).observe(main)
+  const admin = toolbar('Admin', 103, 25, async () => {
+    if (!account?.admin) return
+    const { showAdmin } = await import('./admin')
+    const dialog = panel('Administration')
+    dialog.classList.add('guide', 'social', 'moderation')
+    showAdmin(dialog)
+  })
+  admin.hidden = !account?.admin
   toolbar('Chat history', 212, 551, () => guide(2))
   toolbar('Quick chat', 247, 551, () => guide(1))
   toolbar('Quality', 707, 551, () => guide(5))

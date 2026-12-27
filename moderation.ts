@@ -21,7 +21,7 @@ export function moderate(db: DatabaseSync, operator: string, command: string, ar
     return db.prepare('SELECT * FROM admin_audit ORDER BY id DESC LIMIT ?').all(limit)
   }
   const coins = command === 'grant' || command === 'revoke'
-  if (!coins && !['resolve', 'suspend', 'restore'].includes(command)) throw Error('invalid command or arguments')
+  if (!coins && !['resolve', 'suspend', 'restore', 'promote', 'demote'].includes(command)) throw Error('invalid command or arguments')
   if (args.length !== (coins ? 3 : 2)) throw Error('invalid command or arguments')
   const target = args[0]
   const reason = args.at(-1)!.trim()
@@ -35,6 +35,12 @@ export function moderate(db: DatabaseSync, operator: string, command: string, ar
       // report=0 is player mail. keep resolved reports out of inboxes.
       const result = db.prepare('UPDATE messages SET report=2 WHERE id=? AND report=1').run(positive(target))
       if (!result.changes) throw Error('open report not found')
+    } else if (command === 'promote') {
+      const result = db.prepare('INSERT OR IGNORE INTO administrators SELECT name FROM players WHERE name=? AND suspended=0').run(target)
+      if (!result.changes) throw Error('player unavailable or already an administrator')
+    } else if (command === 'demote') {
+      const result = db.prepare('DELETE FROM administrators WHERE name=?').run(target)
+      if (!result.changes) throw Error('administrator not found')
     } else if (coins) {
       delta = positive(args[1]) * (command === 'grant' ? 1 : -1)
       const row = db.prepare('SELECT profile FROM players WHERE name=?').get(target)

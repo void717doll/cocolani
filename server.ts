@@ -55,8 +55,12 @@ export function island(server: ViteDevServer | PreviewServer) {
   const accounts = openAccounts()
   // require an existing player at startup so a new registration cannot claim admin access.
   const configured = process.env.COCOLANI_ADMIN
-  const admin = configured && accounts.db.prepare('SELECT 1 FROM players WHERE name=?').get(configured)
+  const startupAdmin = configured && accounts.db.prepare('SELECT 1 FROM players WHERE name=?').get(configured)
     ? configured : null
+  const role = accounts.db.prepare('SELECT 1 FROM administrators WHERE name=?')
+  function isAdmin(name: string) {
+    return name === startupAdmin || !!role.get(name)
+  }
   const online = new Map<string, WebSocket>()
   const identities = new Map<WebSocket, string>()
   const tokens = new Map<WebSocket, string>()
@@ -85,7 +89,7 @@ export function island(server: ViteDevServer | PreviewServer) {
     if (!client) return
     const account = accounts.summary(name)
     blocked.set(client, account.blocked)
-    send(client, { type: 'profile', account })
+    send(client, { type: 'profile', account: { ...account, admin: isAdmin(name) } })
   }
 
   function endMatch(name: string) {
@@ -146,7 +150,8 @@ export function island(server: ViteDevServer | PreviewServer) {
       return
     }
     if (action === 'admin') {
-      if (!admin || accounts.session(token) !== admin) return error(403, 'Administrator access required.')
+      const admin = accounts.session(token)
+      if (!admin || !isAdmin(admin)) return error(403, 'Administrator access required.')
       if (req.method === 'GET') {
         const population: Record<string, number> = {}
         for (const { room } of guests.values()) population[room] = (population[room] ?? 0) + 1
@@ -194,7 +199,8 @@ export function island(server: ViteDevServer | PreviewServer) {
         return error(400, 'Invalid JSON.')
       }
       if (action === 'admin') {
-        if (!admin || accounts.session(token) !== admin) return error(403, 'Administrator access required.')
+        const admin = accounts.session(token)
+        if (!admin || !isAdmin(admin)) return error(403, 'Administrator access required.')
         const { command, target, amount, reason } = data
         if (!['suspend', 'restore', 'resolve', 'grant', 'revoke'].includes(command)) return error(400, 'Invalid command.')
         if (target === admin && command === 'suspend') return error(400, 'Cannot suspend yourself.')

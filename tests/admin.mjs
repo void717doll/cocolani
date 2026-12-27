@@ -8,6 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { moderate } from '../moderation.ts'
 import { openAccounts } from '../accounts.ts'
 
 test('local moderation keeps reports private and audits successful changes', async t => {
@@ -98,6 +99,12 @@ test('dashboard requires an existing admin session and moderates online players'
   assert.equal((await request(admin)).status, 403)
   await start()
   assert.equal((await request(admin)).status, 403)
+  assert.throws(() => moderate(accounts.db, 'operator', 'promote', ['missing', 'test']))
+  moderate(accounts.db, 'operator', 'promote', ['luna', 'test'])
+  assert.equal((await request(player)).status, 200)
+  assert.equal((await request(player, { command: 'promote', target: 'mara', reason: 'test' })).status, 400)
+  moderate(accounts.db, 'operator', 'demote', ['luna', 'test'])
+  assert.equal((await request(player)).status, 403)
   await start('mara')
   const grant = { command: 'grant', target: 'luna', amount: '30', reason: 'reward' }
   assert.equal((await request('')).status, 403)
@@ -127,6 +134,6 @@ test('dashboard requires an existing admin session and moderates online players'
   assert.equal((await request(admin, resolve)).status, 200)
   const result = await (await request(admin)).json()
   assert.deepEqual(result.reports, [])
-  assert.deepEqual(result.audit.map(row => row.action), ['resolve', 'suspend', 'grant'])
+  assert.deepEqual(result.audit.map(row => row.action), ['resolve', 'suspend', 'grant', 'demote', 'promote'])
   assert.equal(result.audit[0].operator, 'mara')
 })

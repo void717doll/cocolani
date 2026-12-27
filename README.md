@@ -25,7 +25,9 @@ open the local address printed by vite. use /register to make a local account, /
 
 accounts, items, furniture, balances, personal bests, mail and moderation records use sqlite. the default file is ~/.local/share/cocolani/accounts.sqlite. set COCOLANI_DB to override it. guest saves, quest journals and settings use browser storage. chat history lasts for the current page. the server accepts scores from the client and is intended for local play.
 
-to enable /admin, first register a local player, stop the server and restart with the existing account name as shown below.
+to grant an existing local player access to the in-game admin button and /admin, run `node --experimental-strip-types admin.mjs promote mara "testing"`. replace mara with the account name. use demote to remove access and reload the game to update the button. role changes are logged.
+
+to enable /admin for one server run, first register a local player, stop the server and restart with the existing account name as shown below.
 
 ```sh
 COCOLANI_ADMIN=mara npm run dev

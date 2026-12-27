@@ -75,3 +75,4 @@ nav [data-action="Sound"][aria-pressed=false]::after {
   height: 48%;
   background: url(/sheets/gui-0.png) 39.74% 66.01% / 4096% 2815.38% no-repeat;
 }
+nav button[hidden] { display: none }

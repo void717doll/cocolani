@@ -28,8 +28,8 @@ function row(table: HTMLTableSectionElement, ...values: string[]) {
   return tr
 }
 
-export function showAdmin() {
-  document.title = 'island administration'
+export function showAdmin(dialog?: HTMLDialogElement) {
+  if (!dialog) document.title = 'island administration'
   const root = document.createElement('article')
   root.className = 'administration'
   root.dir = 'ltr'
@@ -58,7 +58,10 @@ export function showAdmin() {
       <h2>last 100 actions</h2>
       <div><table><thead><tr><th>date</th><th>operator</th><th>action</th><th>target</th><th>coins</th><th>reason</th></tr></thead><tbody></tbody></table></div>
     </section>`
-  document.body.replaceChildren(root)
+  if (dialog) {
+    root.querySelector('header')!.remove()
+    dialog.append(root)
+  } else document.body.replaceChildren(root)
   const alert = root.querySelector('p')!
   const section = root.querySelector('section')!
   const form = root.querySelector('form')!
@@ -140,7 +143,8 @@ export function showAdmin() {
     }
   }
   void refresh()
-  window.setInterval(() => {
+  const timer = window.setInterval(() => {
     if (!document.hidden && !section.hidden) void refresh()
   }, 5000)
+  dialog?.addEventListener('close', () => clearInterval(timer), {once: true})
 }

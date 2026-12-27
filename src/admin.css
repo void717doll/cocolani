@@ -34,3 +34,16 @@
 .administration input[type=number] { width: 104px }
 .administration button { cursor: pointer; background: #08695b; color: white; white-space: nowrap }
 .administration output, .administration [role=alert] { color: #9b3521 }
+
+.activity.moderation .administration {
+  min-height: 0;
+  margin: 0;
+  padding: 0 5px;
+  background: transparent;
+  font: 14px Arial, sans-serif;
+}
+.moderation .administration form { position: static; width: auto; height: auto; font-size: inherit }
+.moderation .administration h2 { margin: 8px 0; font: bold 16px Arial, sans-serif }
+.moderation .administration section div { display: block }
+.moderation .administration section { position: static; overflow: visible }
+.moderation .administration form input { color: #321d0e }

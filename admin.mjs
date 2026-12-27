@@ -4,6 +4,8 @@ import { moderate } from './moderation.ts'
 
 const usage = `node --experimental-strip-types admin.mjs reports
 node --experimental-strip-types admin.mjs audit
+node --experimental-strip-types admin.mjs promote <player> "reason"
+node --experimental-strip-types admin.mjs demote <player> "reason"
 node --experimental-strip-types admin.mjs resolve <report-id> "reason"
 node --experimental-strip-types admin.mjs suspend <player> "reason"
 node --experimental-strip-types admin.mjs restore <player> "reason"

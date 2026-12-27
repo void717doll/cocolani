@@ -103,6 +103,7 @@ export function changeLook(look: string, mask: string, limbs: string) {
 }
 
 export type Account = GameState & {
+  admin?: boolean
   name: string, gems: number, day: string, scores: Record<string, number>,
   friends: string[], requests: string[], blocked: string[],
   offers: {id: number, sender: string, recipient: string, offered: string, wanted: string}[],

@@ -62,6 +62,9 @@ export function openAccounts(path = process.env.COCOLANI_DB || join(homedir(), '
       name TEXT PRIMARY KEY, salt TEXT NOT NULL, verifier BLOB NOT NULL, profile TEXT NOT NULL,
       suspended INTEGER NOT NULL DEFAULT 0
     );
+    CREATE TABLE IF NOT EXISTS administrators (
+      name TEXT PRIMARY KEY REFERENCES players(name) ON DELETE CASCADE
+    );
     CREATE TABLE IF NOT EXISTS sessions (
       digest TEXT PRIMARY KEY, name TEXT NOT NULL REFERENCES players(name), expires INTEGER NOT NULL
     );
