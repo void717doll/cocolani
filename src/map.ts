@@ -13,7 +13,7 @@ export async function loadRoomArt(id: string): Promise<{ back: Texture, front: T
 }
 
 // original player popup timeline, with the scroll opening followed by the side tab.
-function unfold(paper: HTMLElement, start: number, reverse = false) {
+export function unfold(paper: HTMLElement, start: number, reverse = false) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const frames = Array.from({length: 8}, (_, i) => {
     const index = start + i

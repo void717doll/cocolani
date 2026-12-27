@@ -24,27 +24,6 @@
 }
 .activity button:hover { background: #ffda87 }
 .activity header button { width: 32px; padding: 4px; color: white; background: #9b3521 }
-.activity.player {
-  width: min(96vw, 126dvh, 925px);
-  max-height: 98dvh;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: #fff7ca;
-}
-.activity.player::backdrop { background: #081914e8 }
-.activity.player header { height: 30px; font: bold 15px Arial, sans-serif }
-.activity.player canvas { border-radius: 0; outline: none }
-.activity.player footer button {
-  color: #fff9d5;
-  background: transparent url(/sheets/buttons.png) 0 0 / 100% 300%;
-  border: 0;
-  font-weight: bold;
-  min-width: 95px;
-}
-.activity.player footer button:hover { background-position: 0 50% }
-.activity.player footer button:active { background-position: 0 100% }
 .activity canvas {
   display: block;
   width: 100%;
@@ -52,9 +31,6 @@
   background: #1d3938;
   border-radius: 4px;
 }
-.activity.player footer { display: flex; align-items: center; gap: 8px; min-height: 40px }
-.activity.player output { flex: 1 }
-.activity.player footer button { width: auto }
 .activity input, .activity select {
   box-sizing: border-box;
   width: 100%;
@@ -86,7 +62,7 @@
   text-shadow: 1px 2px #271509;
   font-size: clamp(14px, 4vw, 20px);
 }
-.activity:is(.guide,.character,.island-menu,.player) header button {
+.activity:is(.guide,.character,.island-menu) header button {
   width: 25px;
   height: 26px;
   padding: 0;
@@ -95,8 +71,8 @@
   color: transparent;
   background: transparent url(/sheets/gui-0.png) -397px -466px no-repeat;
 }
-.activity:is(.guide,.character,.island-menu,.player) header button:hover { background-position: -767px -380px }
-.activity:is(.guide,.character,.island-menu,.player) header button:active { background-position: -731px -383px }
+.activity:is(.guide,.character,.island-menu) header button:hover { background-position: -767px -380px }
+.activity:is(.guide,.character,.island-menu) header button:active { background-position: -731px -383px }
 .guide > div {
   position: absolute;
   inset: 15% 9% auto;
@@ -210,29 +186,63 @@
   .activity:is(.guide,.character,.island-menu) { zoom: .65 }
 }
 
-/* the battle toolbar already contains a close button. */
-.activity.player.playing[data-game="war"] {
-  width: min(100vw, 152.38dvh, 925px);
-  max-height: 100dvh;
-  overflow: hidden;
-}
-.player.playing[data-game="war"] header {
+/* the scene loader places games within the 925 by 600 island stage. */
+.player {
   position: absolute;
-  inset: 90% auto auto 88%;
-  width: 5%;
-  height: 7%;
-  font-size: 0;
+  inset: 16.17% auto auto 19.73%;
+  width: 64.865%;
+  height: 66.667%;
+  color: #fff7ca;
+  font: 1.4cqw Arial, sans-serif;
 }
-.player.playing[data-game="war"] header button {
-  background: transparent;
-  margin: 0;
-  width: 100%;
-  height: 100%;
-}
-.player.playing[data-game="war"] header button:hover { filter: brightness(1.2) }
-.player.playing[data-game="war"] footer:not(:focus-within) {
+.player canvas { display: block; width: 100%; height: 100%; outline: none }
+.player .exit-game {
   position: absolute;
-  clip-path: inset(100%);
-  width: 1px;
-  height: 1px;
+  z-index: 1;
+  top: 1%;
+  right: 1%;
+  width: 2.7cqw;
+  height: 2.81cqw;
+  background: url(/sheets/gui-0.png) 39.74% 66.01% / 4096% 2815.38% no-repeat;
+}
+.player .exit-game:hover { filter: brightness(1.25) }
+.player footer {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: flex;
+  align-items: center;
+  padding: .35cqw .8cqw;
+  gap: 1cqw;
+  background: #133829;
+}
+.player output { flex: 1 }
+.player footer button {
+  padding: .6cqw 1.5cqw;
+  color: #fff9d5;
+  background: url(/sheets/buttons.png) 0 0 / 100% 300%;
+  font-weight: bold;
+}
+.player footer button:hover { background-position: 0 50% }
+.player[data-game="mahjongg"], .player[data-game="backgammon"] {
+  inset: 6.5% auto auto 4.2%;
+  width: 92.43%;
+  height: 82.67%;
+}
+.player[data-game="war"] {
+  inset: 6.167% auto auto 2.162%;
+  width: 97.297%;
+  height: 83.333%;
+}
+.player:is([data-game="war"],[data-game="mahjongg"],[data-game="backgammon"]) footer { inset: auto 8% 14% }
+.player[data-game="war"] .exit-game { inset: 90% auto auto 88%; width: 5%; height: 7%; background: transparent }
+.player[data-game="war"].playing footer:not(:focus-within) { clip-path: inset(100%); pointer-events: none }
+main:has(.player) :is(#highlights,#hint) { visibility: hidden }
+main:has(.player) #world { pointer-events: none }
+main:has(.player[data-game="war"]) #world canvas { visibility: hidden }
+.player[data-game="war"]::after {
+  content: '';
+  position: absolute;
+  inset: -7.4% -0.556% -12.6% -2.222%;
+  pointer-events: none;
+  background: url(/sheets/interface.png) 40.404% 1.676% / 110.703% 129.833% no-repeat;
 }

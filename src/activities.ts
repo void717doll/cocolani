@@ -28,7 +28,7 @@ let current: Activity
 function playAudio() {
   for (const track of tracks) track.pause()
   tracks = []
-  if (!sound) return
+  if (!sound || active) return
   for (const [name, loop] of current.audio) {
     const audio = new Audio('/audio/' + name)
     audio.volume = .35
@@ -73,12 +73,32 @@ export function panel(title: string) {
   return dialog
 }
 
-export function play(id: string) {
-  const dialog = panel(games[id])
-  dialog.classList.add('player')
-  run(dialog, id)
+let active: HTMLElement | undefined
+
+export function leaveGame() {
+  if (!active) return
+  const game = active
+  active = undefined
+  game.remove()
+  game.dispatchEvent(new Event('close'))
+  playAudio()
+}
+
+export function play(id: string, peer?: Parameters<typeof run>[2]) {
+  leaveGame()
+  const stage = document.createElement('section')
+  stage.className = 'player'
+  active = stage
+  const close = document.createElement('button')
+  close.className = 'exit-game'
+  close.setAttribute('aria-label', arabic ? 'إغلاق' : 'Close')
+  close.onclick = leaveGame
+  stage.append(close)
+  stage.addEventListener('leave', leaveGame)
+  document.querySelector('main nav')!.before(stage)
   for (const track of tracks) track.pause()
-  dialog.addEventListener('close', playAudio)
+  run(stage, id, peer)
+  return stage
 }
 
 function script(id: string) {

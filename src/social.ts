@@ -1,7 +1,7 @@
-import { choice, panel } from './activities'
+import { choice, panel, play, leaveGame } from './activities'
 import { icon } from './icons'
 import { arabic } from './language'
-import { games, run } from './arcade'
+import { games } from './arcade'
 import { items } from './items'
 import { account, sendCommand, setAccount, type Account } from './state'
 
@@ -17,7 +17,7 @@ export type Packet =
   | {type: 'finished'}
 
 let menu: HTMLDialogElement | undefined
-let match: HTMLDialogElement | undefined
+let match: HTMLElement | undefined
 let invitation: HTMLDialogElement | undefined
 const itemName = (id: string) => items.find(i => i.id === id)?.name ?? id
 
@@ -120,7 +120,7 @@ export function receiveSocial(data: Packet, refresh: () => void, message: (text:
       if (previous?.name !== account?.name) {
         menu?.close()
         invitation?.close()
-        match?.close()
+        if (match) leaveGame()
       } else if (menu?.open) {
         const fields = Array.from(menu.querySelectorAll('input'), input => input.value)
         const scroll = menu.querySelector('article')!.scrollTop
@@ -187,17 +187,16 @@ export function receiveSocial(data: Packet, refresh: () => void, message: (text:
     }
     case 'match': {
       document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach(d => d.close())
-      const dialog = match = panel(games[data.game] + ' · ' + data.opponent)
-      dialog.classList.add('player')
-      dialog.addEventListener('close', () => {
-        if (match === dialog) {
+      const stage = play(data.game, {
+        seed: data.seed, seat: data.seat,
+        send: (x, y, up) => sendCommand('matchInput', {x, y, up}),
+      })
+      match = stage
+      stage.addEventListener('close', () => {
+        if (match === stage) {
           match = undefined
           sendCommand('quit')
         }
-      })
-      run(dialog, data.game, {
-        seed: data.seed, seat: data.seat,
-        send: (x, y, up) => sendCommand('matchInput', {x, y, up}),
       })
       return
     }
@@ -205,7 +204,7 @@ export function receiveSocial(data: Packet, refresh: () => void, message: (text:
       match?.dispatchEvent(new CustomEvent('remote', {detail: [data.x, data.y, data.up]}))
       return
     case 'finished':
-      match?.close()
+      if (match) leaveGame()
       match = undefined
       message('Your opponent left the match.')
   }

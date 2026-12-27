@@ -1,3 +1,4 @@
+import { rewards } from './rewards'
 import { blockFurniture } from './furniture'
 import { speak } from './speech'
 import { character } from './character'
@@ -10,7 +11,7 @@ import { openSocial, receiveSocial } from './social'
 import { storySpots, storyAt, interactStory, storyLog } from './story'
 import { connectGuests } from './guests'
 import { chestStage, tutorialSpots, interactTutorial, tutorialAt } from './tutorial'
-import { sound, people, play, panel, choice, activitiesMenu, enterRoom, personAt, talk, toggleSound } from './activities'
+import { sound, people, play, panel, choice, activitiesMenu, leaveGame, enterRoom, personAt, talk, toggleSound } from './activities'
 import './style.css'
 import { Application, Assets, Container, Sprite, type Spritesheet } from 'pixi.js'
 import { createAvatar } from './avatar'
@@ -173,6 +174,7 @@ async function readMask(url: string, layer: number) {
 
 async function travel(id: string) {
   if (loading || !rooms[id]) return
+  leaveGame()
   loading = true
   trigger = 0
   lives = 3
@@ -515,7 +517,7 @@ function controls() {
   toolbar('Chat history', 212, 551, () => guide(2))
   toolbar('Quick chat', 247, 551, () => guide(1))
   toolbar('Quality', 707, 551, () => guide(5))
-  toolbar('Rewards', 748, 551, () => guide(3))
+  toolbar('Rewards', 748, 551, () => rewards(() => guide(3)))
   button('Players', 560, 42, openSocial)
   button('Battle', 410, 42, () => play('war'))
   button('Actions', 485, 42, () => guide(1))
@@ -541,7 +543,7 @@ function controls() {
     entry('Shop', 'Shop', () => openCatalog(shopHere()))
     entry('Players & mail', 'Players', openSocial)
     entry('Activities', 'Battle', () => activitiesMenu(() => openCatalog(shopHere())))
-    entry('Rewards', 'Rewards', () => guide(3))
+    entry('Rewards', 'Rewards', () => rewards(() => guide(3)))
     entry('Help', 'Help', () => guide(0))
     entry('Tutorial Island', 'Travel', () => travel('tutorial_island'))
     entry('Login', 'Logout', () => location.assign('/login'))
@@ -606,8 +608,12 @@ function controls() {
   app.canvas.onpointermove = hover
   app.canvas.onpointerleave = () => { hint.hidden = true; highlight() }
   document.onkeydown = event => {
-    if (event.key === 'Escape') cancel()
     if (event.target instanceof HTMLInputElement || document.querySelector('dialog[open]')) return
+    if (event.key === 'Escape') {
+      leaveGame()
+      cancel()
+    }
+    if (document.querySelector('main .player')) return
     if (event.key.toLowerCase() === 'h' && !event.repeat) show.click()
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       pan = event.key === 'ArrowLeft' ? -1 : 1

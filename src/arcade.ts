@@ -1,3 +1,4 @@
+import { awardWin } from './medals.ts'
 import { action } from './action.ts'
 import { puzzles } from './puzzles.ts'
 import { challenges } from './challenges.ts'
@@ -32,13 +33,13 @@ async function loadArt(name: string) {
 
 const artwork: Record<string, ReturnType<typeof loadArt>> = {}
 
-export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['peer']) {
-  dialog.dataset.game = id
-  dialog.setAttribute('aria-label', games[id])
-  dialog.querySelector('header button')?.setAttribute('aria-label', 'Close')
+export async function run(stage: HTMLElement, id: string, peer?: Arcade['peer']) {
+  stage.dataset.game = id
+  stage.setAttribute('aria-label', games[id])
   const canvas = document.createElement('canvas')
-  canvas.width = 640
-  canvas.height = 420
+  const scale = id === 'war' || id === 'mahjongg' || id === 'backgammon' ? 2 : 1
+  canvas.width = 640 * scale
+  canvas.height = 420 * scale
   canvas.tabIndex = 0
   const footer = document.createElement('footer')
   const status = document.createElement('output')
@@ -46,9 +47,10 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
   restart.textContent = 'Restart'
   footer.append(status)
   if (!peer) footer.append(restart)
-  dialog.append(canvas, footer)
+  stage.append(canvas, footer)
   status.textContent = 'Loading…'
   const ctx = canvas.getContext('2d')!
+  ctx.scale(scale, scale)
   const keys = new Set<string>()
   let ended = false
   let game: Game
@@ -56,7 +58,7 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
   let previous = 0
   const key = playerKey('cocolani.best.' + id)
   const pending: [number, number, boolean][] = []
-  if (peer) dialog.addEventListener('remote', event => {
+  if (peer) stage.addEventListener('remote', event => {
     const input = (event as CustomEvent<[number, number, boolean]>).detail
     if (!game) pending.push(input)
     else if (!ended) game.receive?.(...input)
@@ -69,7 +71,7 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
     status.textContent = 'Could not load the game artwork. Close and try again.'
     return
   }
-  if (!dialog.open) return
+  if (!stage.isConnected) return
   const api: Arcade = {
     ctx, keys, peer,
     image(name, x, y, w, h) {
@@ -79,7 +81,7 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
     end(score, won) {
       if (ended) return
       ended = true
-      dialog.classList.remove('playing')
+      stage.classList.remove('playing')
       const value = Math.max(0, Math.round(score))
       if (account) sendCommand('score', {game: id, value, won})
       let best = Math.max(value, account?.scores[id] ?? 0)
@@ -88,6 +90,8 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
         localStorage.setItem(key, String(best))
       } catch { /* scores remain local to this round */ }
       if (won) {
+        const tier = awardWin(id)
+        if (tier) void import('./rewards').then(({ showAward }) => showAward(id, tier))
         collect(25)
         document.getElementById('balance')!.textContent = String(state.coins)
       }
@@ -113,7 +117,7 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
     game = createGame(id, api)
     for (const input of pending.splice(0)) game.receive?.(...input)
     restart.textContent = 'Restart'
-    dialog.classList.add('playing')
+    stage.classList.add('playing')
     canvas.setAttribute('aria-label', game.help)
     status.textContent = game.help
     canvas.focus()
@@ -126,6 +130,7 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
     method((e.clientX - rect.left) * 640 / rect.width, (e.clientY - rect.top) * 420 / rect.height)
   }
   canvas.onpointerdown = e => {
+    canvas.focus()
     canvas.setPointerCapture(e.pointerId)
     pointer(e, game.down)
   }
@@ -137,7 +142,7 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
   }
   canvas.onkeyup = e => keys.delete(e.code)
   canvas.onblur = () => keys.clear()
-  dialog.addEventListener('close', () => cancelAnimationFrame(frame))
+  stage.addEventListener('close', () => cancelAnimationFrame(frame))
   restart.onclick = start
   start()
 }
