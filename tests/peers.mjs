@@ -70,7 +70,8 @@ test('war synchronizes an early reply across different frame rates', () => {
   const { games, draw, results, sent } = connect('war')
   function shoot(seat) {
     const game = games[seat]
-    game.down(233, 390)
+    // open with a single-use cherry bomb, then switch to a reusable level-three battle ball.
+    game.down(sent[seat] ? 173 : 233, 390)
     game.down(320, 100)
     game.up(seat ? 307 : 330, seat ? 101 : 117)
   }
@@ -91,5 +92,5 @@ test('war synchronizes an early reply across different frame rates', () => {
     for (let frame = 0; frame < 75; frame++) draw(1, .05)
     for (let frame = 0; frame < 450; frame++) draw(0, 1 / 120)
   }
-  assert.deepEqual(results, [{ score: 104, won: true }, { score: 96, won: false }])
+  assert.deepEqual(results, [{ score: 115, won: true }, { score: 85, won: false }])
 })

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { advance, blastDamage, duel, projectile } from '../src/battlePhysics.ts'
+import { advance, aimAt, blastDamage, duel, projectile } from '../src/battlePhysics.ts'
 import { battle } from '../src/battle.ts'
 
 test('the boomerang reverses and the spear drops faster than the disc', () => {
@@ -55,4 +55,41 @@ test('a deployed bubble reflects a shot and loses one charge', () => {
   game.draw(4)
   assert.ok(labels.includes('3'))
   assert.equal(labels[2], '100')
+})
+
+test('aim follows the cursor, with a dead zone and strength cap', () => {
+  const [origin] = duel()
+  const weak = aimAt(origin, 400, origin.y)
+  assert.equal(aimAt(origin, 80, origin.y).vx, 0)
+  assert.equal(aimAt(origin, 640, origin.y).vx, weak.vx)
+  assert.ok(aimAt(origin, 640, origin.y, 100).vx > weak.vx)
+  assert.ok(aimAt(origin, 0, 340).vx < 0)
+  assert.ok(aimAt(origin, 0, 340).vy > 0)
+})
+
+test('walking is sent before the attack and a spent bomb falls back to rock', () => {
+  const packets = []
+  const keys = new Set(['KeyD'])
+  const ctx = new Proxy({}, { get: () => () => {} })
+  const game = battle({
+    ctx, keys, image() {}, end: assert.fail,
+    peer: { seat: 0, seed: 36, send: (...packet) => packets.push(packet) },
+  })
+  game.draw(.5)
+  keys.clear()
+  function attack() {
+    game.down(247, 390)
+    game.down(330, 117)
+    game.up(330, 117)
+    game.draw(6)
+  }
+  attack()
+  assert.ok(Math.abs(packets[0][0] - 120) <= 1)
+  assert.deepEqual(packets[0].slice(1), [355, false])
+  assert.deepEqual(packets[1], [247, 390, false])
+  game.receive(62, 390, false)
+  game.receive(350, 130, true)
+  game.draw(7)
+  attack()
+  assert.deepEqual(packets[3], [62, 390, false])
 })

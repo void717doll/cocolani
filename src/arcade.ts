@@ -63,11 +63,10 @@ export async function run(stage: HTMLElement, id: string, peer?: Arcade['peer'])
     if (!game) pending.push(input)
     else if (!ended) game.receive?.(...input)
   })
-  const sheet = id === 'war' ? 'battle' : 'arcade'
-  artwork[sheet] ??= loadArt(sheet)
-  const art = await artwork[sheet].catch(() => null)
-  if (!art) {
-    delete artwork[sheet]
+  const sheets = id === 'war' ? ['battle', 'battle-fx'] : ['arcade']
+  const atlases = await Promise.all(sheets.map(name => artwork[name] ??= loadArt(name))).catch(() => null)
+  if (!atlases) {
+    for (const name of sheets) delete artwork[name]
     status.textContent = 'Could not load the game artwork. Close and try again.'
     return
   }
@@ -75,7 +74,9 @@ export async function run(stage: HTMLElement, id: string, peer?: Arcade['peer'])
   const api: Arcade = {
     ctx, keys, peer,
     image(name, x, y, w, h) {
-      const sprite = art.frames[name]?.frame
+      const art = atlases.find(sheet => sheet.frames[name])
+      if (!art) return
+      const sprite = art.frames[name].frame
       if (sprite) ctx.drawImage(art.image, sprite.x, sprite.y, sprite.w, sprite.h, x-w/2, y-h/2, w, h)
     },
     end(score, won) {

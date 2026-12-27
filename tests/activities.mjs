@@ -21,6 +21,7 @@ test('native games draw, receive input and use available sprites', async () => {
   const { games, createGame } = await import('../src/arcade.ts')
   const arcade = JSON.parse(readFileSync('public/sheets/arcade.json'))
   const battle = JSON.parse(readFileSync('public/sheets/battle.json'))
+  Object.assign(battle.frames, JSON.parse(readFileSync('public/sheets/battle-fx.json')).frames)
   assert.equal(Object.keys(games).length, 21)
   for (const room of Object.values(activities)) {
     for (const game of room.games) assert.ok(games[game])

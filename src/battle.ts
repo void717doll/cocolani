@@ -1,27 +1,34 @@
-import { advance, blastDamage, duel, gravity, projectile, step, type Field, type Point } from './battlePhysics.ts'
+import { advance, aimAt, walkTo, blastDamage, duel, gravity, projectile, step, type Field, type Point } from './battlePhysics.ts'
 import { arabic, gameText } from './language.ts'
 import { gameRandom } from './arcadeTypes.ts'
 import type { Arcade, Game } from './arcadeTypes'
 
-export function battle({ ctx, image, end, peer }: Arcade): Game {
+export function battle({ ctx, image, end, peer, keys }: Arcade): Game {
   const fighters = duel()
   const fields: Field[] = []
   const weapons = [
     { name: 'Rock', icon: 0, damage: 7 },
-    { name: 'Coconut', icon: 1, damage: 10 },
-    { name: 'Coconut II', icon: 2, damage: 15 },
-    { name: 'Coconut III', icon: 3, damage: 20 },
-    { name: 'Disc', icon: 7, damage: 20 },
-    { name: 'Cherry bomb', icon: 4, damage: 24 },
-    { name: arabic ? 'بومرانغ' : 'Boomerang', icon: 10, damage: 15 },
+    { name: arabic ? 'كرة المعركة' : 'Battle Ball', icon: 1, damage: 10 },
+    { name: arabic ? 'كرة المعركة ٢' : 'Battle Ball II', icon: 2, damage: 15 },
+    { name: arabic ? 'كرة المعركة ٣' : 'Battle Ball III', icon: 3, damage: 20 },
+    { name: arabic ? 'الصحن الطائر' : 'Frisbee', icon: 7, damage: 20 },
+    { name: 'Cherry Bomb', icon: 4, damage: 0 },
+    { name: arabic ? 'العصا المعقوفة' : 'Boomerang', icon: 10, damage: 15 },
     { name: arabic ? 'فقاعة' : 'Bubble', icon: 13, damage: 0 },
-    { name: arabic ? 'جاذب' : 'Attractor', icon: 15, damage: 0 },
-    { name: arabic ? 'طارد' : 'Repulsor', icon: 16, damage: 0 },
+    { name: arabic ? 'الجذاب' : 'Attractor', icon: 15, damage: 0 },
+    { name: arabic ? 'وسيلة الحماية' : 'Repulsor', icon: 16, damage: 0 },
     { name: arabic ? 'صحة' : 'Health', icon: 17, damage: 0 },
     { name: arabic ? 'رمح' : 'Spear', icon: 20, damage: 15 },
     { name: arabic ? 'خنجر' : 'Stiletto', icon: 23, damage: 14 },
     { name: arabic ? 'بيضة' : 'Egg', icon: 28, damage: 0 },
   ]
+  const used = [new Set<number>(), new Set<number>()]
+  const shieldStart = [0, 0]
+  const contacts: { side: number, start: number, angle: number, popped: boolean }[] = []
+  const smoke: (Point & { start: number, clip: number })[] = []
+  let walking = 0
+  let moved = false
+  let remoteX: number | undefined
   const slotX = (index: number) => 62 + index * 37
   function slotAt(x: number) {
     return Math.round((x - slotX(0)) / 37)
@@ -41,6 +48,7 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
   let weapon = 0
   let side = 0
   let aiming = false
+  let cursor: Point | undefined
   let vx = 0
   let vy = 0
   let time = 0
@@ -50,12 +58,16 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
   let hit: Point | undefined
   const origin = () => fighters[side]
   function aim(x: number, y: number) {
-    shieldRadius = Math.min(86, Math.max(40, Math.hypot(x - origin().x, y - origin().y)))
-    const direction = side ? -1 : 1
-    vx = direction * Math.min(520, Math.max(50, direction * (x - origin().x) * 1.35))
-    vy = Math.max(-430, Math.min(0, (y - origin().y) * 1.85))
+    const aim = aimAt(origin(), x, y)
+    shieldRadius = aim.radius
+    vx = aim.vx
+    vy = aim.vy
   }
   function launch() {
+    if (used[side].has(weapon)) weapon = 0
+    const icon = weapons[weapon].icon
+    if (icon > 3 && icon !== 20) used[side].add(weapon)
+    moved = false
     time = 0
     shot = projectile(origin(), weapons[weapon].icon, vx, vy, side)
     hurt = -1
@@ -63,7 +75,7 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
     hit = undefined
   }
   function counter() {
-    const offensive = [0, 1, 2, 3, 4, 5, 6, 11, 12, 13]
+    const offensive = [0, 1, 2, 3, 4, 5, 6, 11, 12, 13].filter(index => !used[side].has(index))
     weapon = offensive[Math.floor(random() * offensive.length)]
     const t = 1.36 + random() * .4
     vx = (fighters[0].x - origin().x + random() * 130 - 65) / t - wind * t / 2
@@ -96,9 +108,7 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
   function explode(point: Point, icon: number) {
     fighters.forEach((fighter, i) => {
       const distance = Math.hypot(point.x - fighter.x, point.y - fighter.y)
-      let amount = blastDamage(distance)
-      // preserve the existing duel's close-range cherry bomb damage.
-      if (icon === 4 && distance <= 55) amount = weapons[weapon].damage
+      const amount = blastDamage(distance)
       if (amount) damage(i, icon === 17 ? -amount : amount)
     })
     impact(point)
@@ -110,6 +120,11 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
       if (waiting <= 0) {
         hit = undefined
         side = 1 - side
+        weapon = 0
+        if (side !== seat && remoteX !== undefined) {
+          walkTo(fighters, side, remoteX)
+          remoteX = undefined
+        }
         wind = Math.round(random() * 50 - 25)
         if (!peer && side) counter()
         if (peer && pending && side !== seat) {
@@ -120,12 +135,25 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
         }
       }
     }
-    if (!shot) return
+    walking = 0
+    if (!shot) {
+      if (side === seat && waiting <= 0 && !aiming && keys) {
+        const right = keys.has('ArrowRight') || keys.has('KeyD')
+        const left = keys.has('ArrowLeft') || keys.has('KeyA')
+        if (right !== left) {
+          walking = right ? 1 : -1
+          walkTo(fighters, side, origin().x + walking * 90 * dt)
+          moved = true
+        }
+      }
+      return
+    }
     time += dt
     // release on frame 18 of the throw, starting at the held pose.
     if (time < 10 / 30) return
     const { icon } = shot
     if (icon === 13) {
+      shieldStart[side] = clock
       origin().shield = 4
       origin().radius = shieldRadius
       impact()
@@ -137,6 +165,8 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
     const d = Math.hypot(shot.x - target.x, shot.y - target.y)
     if (target.shield && d < target.radius) {
       target.shield--
+      contacts.push({side:victim, start:clock, popped:!target.shield,
+        angle:Math.atan2(shot.y - target.y, shot.x - target.x)})
       shot.owner = victim
       shot.vx *= -1
       shot.vy *= -1
@@ -166,6 +196,7 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
       return
     }
     if (icon === 10 && shot.age > .15 && Math.hypot(shot.x - origin().x, shot.y - origin().y) < 23) {
+      used[side].delete(weapon)
       impact()
       return
     }
@@ -186,7 +217,7 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
     ctx.fillText(gameText(value), x, y)
   }
   return {
-    help: (peer ? (seat ? 'you are huhu. ' : 'you are yeknom. ') : '') + 'drag up toward your opponent and release to throw. choose a weapon below.',
+    help: arabic ? 'تحرّك بالأسهم، ثم صوّب واضغط للرمي.' : (peer ? (seat ? 'you are huhu. ' : 'you are yeknom. ') : '') + 'move with A/D or the arrow keys. select a weapon, then aim and click to throw.',
     down(x,y) {
       if (y > 376 && x >= 563 && x < 596) {
         ctx.canvas.closest('.player')?.dispatchEvent(new Event('leave'))
@@ -195,17 +226,22 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
       if (finished || side !== seat || shot || waiting > 0) return
       if (y > 360) {
         const index = slotAt(x)
-        if (weapons[index]) weapon = index
+        if (weapons[index] && !used[side].has(index)) weapon = index
       } else { aiming = true; aim(x,y) }
     },
     move(x,y) {
       hover = y > 368 ? slotAt(x) : -1
+      cursor = y < 360 ? {x,y} : undefined
       if (aiming) aim(x,y)
     },
     up(x,y) {
       if (!aiming) return
       x = Math.round(Math.max(0,Math.min(640,x)))
       y = Math.round(Math.max(0,Math.min(420,y)))
+      if (moved) {
+        walkTo(fighters, side, Math.round(origin().x))
+        peer?.send(origin().x, 355, false)
+      }
       aim(x,y)
       launch()
       peer?.send(slotX(weapon),390,false)
@@ -217,6 +253,10 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
       const busy = !!shot || waiting > 0
       if ((side === seat) !== busy) return
       if (!up) {
+        if (y === 355) {
+          if (busy) remoteX = x
+          else walkTo(fighters, side, x)
+        }
         if (y > 360 && weapons[slotAt(x)]) remoteWeapon = slotAt(x)
       } else if (busy) {
         pending={x,y,weapon:remoteWeapon}
@@ -237,7 +277,17 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
         tick(step)
         elapsed -= step
       }
+      const targeting = aiming || !!cursor && !finished && side === seat && !shot && waiting <= 0 && !walking
+      if (targeting && cursor && !aiming) aim(cursor.x, cursor.y)
       image('field', 320, 193, 640, 386)
+      if (shot && shot.age > 0 && shot.icon === 4 && clock - (smoke.at(-1)?.start ?? -1) >= .04) {
+        smoke.push({x:shot.x, y:shot.y, start:clock, clip:Math.floor(clock*25)%3})
+      }
+      while (smoke.length && clock - smoke[0].start > 16/30) smoke.shift()
+      for (const puff of smoke) {
+        const frame = Math.floor((clock - puff.start)*30)
+        if (frame < (puff.clip ? 14 : 16)) image('smoke' + ([0,16,30][puff.clip]+frame), puff.x, puff.y-8, 41, 32)
+      }
       text((peer && side === seat ? 'Your turn · ' : '') + (side ? 'Huhu' : 'Yeknom'), 321, 73, 12)
       text('Wind ' + wind, 321, 85, 10)
       fighters.forEach((fighter, i) => {
@@ -247,7 +297,7 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
         text(String(fighter.hp), sign, 129)
         ctx.save()
         ctx.translate(fighter.x, fighter.y + 34)
-        if (i) ctx.scale(-1, 1)
+        if (i === side && (aiming || shot || walking) ? (walking || vx) < 0 : i === 1) ctx.scale(-1, 1)
         ctx.beginPath()
         ctx.ellipse(0, 0, 19, 5, 0, 0, Math.PI * 2)
         ctx.fillStyle = '#18100c55'
@@ -257,6 +307,8 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
         } else if (i === side && (aiming || shot && time < .6)) {
           const frame = aiming ? 6 : 7 + Math.floor(time * 30)
           image('throw' + i + '-' + frame, 0, -34, 50, 70)
+        } else if (walking && i === side) {
+          image('walk' + i + '-' + Math.floor(clock * 30) % 23, 0, -34, 40, 74)
         } else if (i === hurt && hit) {
           image('hurt' + i + '-' + Math.min(19, Math.floor((.9 - waiting) * 23)), 0, -34, 38, 70)
         } else {
@@ -264,40 +316,42 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
           image('idle' + i + '-' + frame, 0, -34, 39, 70)
         }
         ctx.restore()
-        const preview = aiming && i === side && weapons[weapon].icon === 13
+        const preview = targeting && i === side && weapons[weapon].icon === 13
         if (fighter.shield || preview) {
           const radius = preview ? shieldRadius : fighter.radius
-          ctx.save()
-          ctx.globalAlpha = preview ? .3 : .5
-          image('missile13', fighter.x, fighter.y, radius * 4, radius * 4)
-          ctx.restore()
+          const frame = Math.min(18, Math.floor((clock - shieldStart[i])*30))
+          if (preview) image('shieldPreview', fighter.x, fighter.y, radius*2, radius*2)
+          else image('shield' + (i*19 + frame), fighter.x, fighter.y, radius*150/53, radius*116/53)
           if (!preview) text(String(fighter.shield), fighter.x, fighter.y - radius + 13)
         }
       })
-      for (const field of fields) image('missile' + field.icon, field.x, field.y, 35, 35)
-      if (aiming && weapons[weapon].icon !== 13) {
+      while (contacts.length && clock - contacts[0].start >= .5) contacts.shift()
+      for (const effect of contacts) {
+        const {x,y,radius} = fighters[effect.side]
+        const frame = effect.side*15 + Math.floor((clock-effect.start)*30)
         ctx.save()
-        ctx.translate(origin().x, origin().y)
+        ctx.translate(x,y)
+        ctx.rotate(effect.angle)
+        if (effect.popped) image('pop' + frame, 0, 0, radius*170/53, radius*130/53)
+        else image('shock' + frame, 0, 0, radius*108/53, radius*154/53)
+        ctx.restore()
+      }
+      for (const field of fields) image('flight' + field.icon, field.x, field.y, 35, 35)
+      if (targeting && weapons[weapon].icon !== 13) {
+        ctx.save()
+        ctx.translate(origin().x, origin().y - 3.5)
         ctx.rotate(Math.atan2(vy, vx) + Math.PI / 2)
         const length = Math.min(85, Math.hypot(vx, vy) / 7)
-        image('aim', 0, -24 - length / 2, 53, length)
+        image('aimBase', 0, -30, 57, 20)
+        image('aimHead', 0, -24 - length / 2, length*24/85, length)
         ctx.restore()
-        ctx.fillStyle = '#fff7ce'
-        const p = projectile(origin(), weapons[weapon].icon, vx, vy, side)
-        for (let i = 1; i <= 96; i++) {
-          if (advance(p, wind, fields)) break
-          if (i % 8) continue
-          ctx.beginPath()
-          ctx.arc(p.x, p.y, 2, 0, Math.PI * 2)
-          ctx.fill()
-        }
       }
       if (shot && shot.age > 0) {
         ctx.save()
         ctx.translate(shot.x, shot.y)
-        if (shot.icon === 7 || shot.icon === 20) ctx.rotate(Math.atan2(shot.vy, shot.vx))
+        if (shot.icon === 7 || shot.icon === 20) ctx.rotate(Math.atan2(shot.vy, shot.vx) + Math.PI/2)
         else ctx.rotate(shot.age * (side ? -1 : 1) * (shot.icon === 10 ? 29 : 10))
-        image('missile' + weapons[weapon].icon, 0, 0, 35, 35)
+        image('flight' + shot.icon, 0, 0, 38, 38)
         ctx.restore()
       }
       if (hit && [4, 17, 28, 15, 16].includes(weapons[weapon].icon)) {
@@ -315,7 +369,10 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
           ctx.fillRect(slotX(i) - 16, 378, 32, 32)
         }
         const size = hover === i ? 34 : 28
+        ctx.save()
+        if (used[side].has(i)) ctx.globalAlpha = .32
         image('weapon' + w.icon, slotX(i), 394, size, size)
+        ctx.restore()
       })
     },
   }

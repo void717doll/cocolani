@@ -93,3 +93,26 @@ export function blastDamage(distance: number) {
   if (distance >= 100) return 0
   return Math.trunc(2 + 30 * (1 - Math.round(distance) / 100))
 }
+
+// the original server sent strength at the start of each match.
+const practiceStrength = 12
+export function aimAt(origin: Point, x: number, y: number, strength = practiceStrength) {
+  const dx = x - origin.x
+  const dy = y - origin.y
+  const distance = Math.hypot(dx, dy)
+  const angle = Math.round(Math.atan2(dy, dx) * 180 / Math.PI) * Math.PI / 180
+  const power = Math.round(Math.min(150 + strength * 1.5, Math.max(0, distance - 30) / .7))
+  // scale launch speed with the arena's distance and gravity.
+  const speed = power * 5 * Math.sqrt((487 / 701) * (gravity / 900))
+  const radius = Math.min(40 + strength * .75, Math.max(40, distance))
+  return { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, radius }
+}
+
+export function walkTo(fighters: Fighter[], side: number, x: number) {
+  const fighter = fighters[side]
+  const opponent = fighters[1 - side]
+  const min = side ? opponent.x + 48 : 35
+  const max = side ? 605 : opponent.x - 48
+  fighter.x = Math.max(min, Math.min(max, x))
+  fighter.y = ground(fighter.x) - 34
+}
