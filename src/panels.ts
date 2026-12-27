@@ -139,11 +139,6 @@ export function panels(message: (text: string) => void, say: (text: string) => v
     line(page, label(`${state.coins} coins · ${state.owned.length} items · ${state.decor.length} placed`,
       `الرصيد ${state.coins} · المقتنيات ${state.owned.length} · الأثاث الموضوع ${state.decor.length}`))
     line(page, label(`today’s gems · ${count}/9`, `جواهر اليوم · ${count}/9`))
-    const meter = document.createElement('progress')
-    meter.max = 9
-    meter.value = count
-    meter.setAttribute('aria-label', label('daily gems', 'جواهر اليوم'))
-    page.append(meter)
     line(page, count === 9 ? label('daily bonus earned · 100 coins', 'حصلت على المكافأة اليومية · ١٠٠ عملة') :
       label('collect nine gems today for 100 bonus coins.', 'اجمع تسع جواهر اليوم لتحصل على ١٠٠ عملة إضافية.'))
     line(page, label('each gem earns 15 coins. each game win earns 25.', 'تكسب ١٥ عملة لكل جوهرة و٢٥ لكل فوز.'))
