@@ -6,8 +6,9 @@
   <title>Cocolani Island</title>
 </head>
 <body>
-  <main>
+  <main hidden>
     <div id="world"></div>
+    <canvas id="highlights" width="925" height="600" aria-hidden="true"></canvas>
     <nav></nav>
     <div id="location"></div>
     <button id="balance" title="Shop"></button>
@@ -16,6 +17,6 @@
     <button id="notice" hidden aria-live="polite"></button>
     <div id="hint" hidden></div>
   </main>
-  <script type="module" src="/main.ts"></script>
+  <script type="module" src="/boot.ts"></script>
 </body>
 </html>

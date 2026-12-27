@@ -1,4 +1,5 @@
-const key = 'cocolani.raft.v1'
+import { playerKey } from './state.ts'
+let key = ''
 const supplies = [
   { name: 'paddle', x: 474, y: 364, width: 34, height: 19 },
   { name: 'vine', x: 362, y: 427, width: 27, height: 18 },
@@ -7,18 +8,26 @@ const supplies = [
 ]
 
 const collected = new Set<string>()
-try {
-  const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
-  if (Array.isArray(saved)) {
-    for (const { name } of supplies) {
-      if (saved.includes(name)) collected.add(name)
+function restore() {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
+    if (Array.isArray(saved)) {
+      for (const { name } of supplies) {
+        if (saved.includes(name)) collected.add(name)
+      }
     }
+  } catch {
+    // keep the quest playable when storage is blocked
   }
-} catch {
-  // keep the quest playable when storage is blocked
 }
 
 function target(x: number, y: number) {
+  const current = playerKey('cocolani.raft.v1')
+  if (key !== current) {
+    key = current
+    collected.clear()
+    restore()
+  }
   const part = supplies.find(p => Math.abs(x - p.x) <= p.width && Math.abs(y - p.y) <= p.height)
   if (part) return part.name
   if (Math.abs(x - 453) <= 62 && Math.abs(y - 450) <= 38) return 'raft'
@@ -56,3 +65,5 @@ export function interactTutorial(
   else message(`${name} collected · ${collected.size} of ${supplies.length} raft parts`)
   return true
 }
+
+export const tutorialSpots = [...supplies, {x:453, y:450}, {x:644, y:172}]

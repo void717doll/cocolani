@@ -1,3 +1,4 @@
+import { gameText } from './language.ts'
 import { gameRandom } from './arcadeTypes.ts'
 import type { Arcade, Game } from './arcadeTypes'
 
@@ -104,7 +105,7 @@ export function backgammon(api: Arcade): Game {
     c.textAlign = 'center'
     c.textBaseline = 'middle'
     c.fillStyle = color
-    c.fillText(value, x, y)
+    c.fillText(gameText(value), x, y)
   }
   function box(x: number, y: number, w: number, h: number, color: string) {
     c.fillStyle = color

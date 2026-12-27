@@ -1,26 +1,36 @@
 # cocolani island
 
-walk through 48 rooms, dress a character, furnish a home and play 21 canvas games. the browser client uses pixijs and typescript. all game logic runs locally without flash or an emulator.
+a native pixijs and typescript port with 48 rooms, 21 arcade games and english and arabic controls. the original archive is separate. never serve the repository root.
 
-## run
+## run locally
 
-use node 22.24 and npm from this directory.
+use node 22.24 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-open the local url printed by vite. the game begins in jungle centre. open a second browser profile on the same localhost address to test guest movement and chat. local saves are shared by tabs in the same browser profile.
+open the local address printed by vite. use /register to make a local account, /login to sign in, /account to change the password, /game to play or /guest to play without signing in. choose a new password for this server. sessions last seven days. opening the same account in a second tab disconnects the first.
 
-## controls
+- use the portrait to choose a character, read the quest journal or browse the artwork. the star opens all games and the language switch.
+- click to walk. use the arrow keys to scroll. press h or tap the round control beside the room name to highlight objects. tap a character to talk and use the map to travel.
+- on tutorial island, collect the paddle, plank, leaf and vine, then tap the raft.
+- use the purse to shop and the bag to equip items or place furniture. collect gems or win games for coins.
+- enter sends room chat. use the buttons beside chat for history and quick phrases. the question mark opens help, scores and settings.
+- use the green face to open players and mail. select another player or enter their name. friends, mail, trades, challenges, blocks and reports require accounts. use separate browser profiles to play together on localhost.
 
-- click the ground to walk. use the left and right arrows to scroll wide rooms. hover over a doorway to see its destination.
-- use the map for travel. on tutorial island, collect the paddle, plank, leaf and vine, then click the raft.
-- click characters to talk. the yellow star opens activities, the arcade and the english or arabic dialogue selector. the horn toggles room audio.
-- use the profile button to change characters. click the coin purse to shop and the bag to equip items. select decor in the bag and click a spot on the floor at home.
-- collect gems or win arcade rounds to earn coins. scores, outfits, purchases and furniture are saved in this browser.
-- type in the bottom bar and press enter to speak. room chat is ephemeral. home interiors are private.
+## data and administration
+
+accounts, items, furniture, balances, personal bests, mail and moderation records use sqlite. the default file is ~/.local/share/cocolani/accounts.sqlite. set COCOLANI_DB to override it. guest saves, quest journals and settings use browser storage. chat history lasts for the current page. the server accepts scores from the client and is intended for local play.
+
+to enable /admin, first register a local player, stop the server and restart with the existing account name as shown below.
+
+```sh
+COCOLANI_ADMIN=mara npm run dev
+```
+
+sign in as that player and open /admin. the dashboard shows live population, reports and moderation history. run `node --experimental-strip-types admin.mjs --help` for offline commands.
 
 ## build and test
 
@@ -30,12 +40,10 @@ npm run build
 npm run preview
 ```
 
-serve only `dist/` at the site root for static single-player hosting. the guest relay runs on localhost with the development and preview servers. it has no accounts or persistent messages.
+serve only dist/ at the site root for static guest play. accounts and multiplayer need the local node server from the source package. no flash runtime or legacy server is bundled.
 
-## scope
+## coverage
 
-the client uses static artwork and dialogue exported from the supplied archive. `public/sheets/` contains the transparent png sprite sheets and their pixijs json frame data. room masks use 255 for walls, 0 for open ground and intermediate values for exits.
+public/sheets contains pixijs frames, map previews, interface icons, and game and panel artwork. public/world contains navigation masks. zero is walkable, 255 is blocked and other values identify exits.
 
-the arcade adapts the 19 standalone games plus pass-and-play backgammon and a battle against the computer. levels, rules, scoring, prices and some quest branches differ from the original. room scenery uses still frames. the original account, trading, payment, moderation and multiplayer battle services are outside this build.
-
-the legacy archive is separate. it is not required to install, build or play. do not serve the repository root.
+the local server implements replacements for the available client requests. historic accounts, external billing and live event services are unavailable. artwork galleries include first-frame exports. some panels, animation, quests, timing, scoring, collision and game rules differ from the original.

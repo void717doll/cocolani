@@ -1,11 +1,18 @@
+import { logChat, panels, quality } from './panels'
+import { objectsIn } from './objects'
+import { showSymbols, showArtwork } from './artwork'
+import { icon, showIcons } from './icons'
+import { t } from './language'
+import { openSocial, receiveSocial } from './social'
+import { storySpots, storyAt, interactStory, storyLog } from './story'
 import { connectGuests } from './guests'
-import { interactTutorial, tutorialAt } from './tutorial'
-import { activitiesMenu, enterRoom, personAt, talk, toggleSound } from './activities'
+import { tutorialSpots, interactTutorial, tutorialAt } from './tutorial'
+import { sound, people, play, panel, choice, activitiesMenu, enterRoom, personAt, talk, toggleSound } from './activities'
 import './style.css'
 import { Application, Assets, Container, Sprite, type Spritesheet } from 'pixi.js'
 import { createAvatar } from './avatar'
 import { items, type Item } from './items'
-import { collect, place, state, changeLook } from './state'
+import { account, playerKey, collect, place, state, changeLook } from './state'
 import { loadRoomArt, rooms, showMap } from './map'
 import { catalog } from './catalog'
 import { gather, progress } from './quest'
@@ -21,7 +28,9 @@ const background = new Sprite()
 const foreground = new Sprite()
 const furniture = new Container()
 const gem = new Sprite()
-const home = 'home_tribe1_interior'
+function home() {
+  return state.look.startsWith('2') ? 'home_tribe2_interior' : 'home_tribe1_interior'
+}
 const market = 'jungle_village'
 let player: Awaited<ReturnType<typeof createAvatar>>
 let decor: Spritesheet
@@ -41,6 +50,10 @@ let speechTimeout = 0
 let pan = 0
 let cameraX = 0
 let cameraY = 0
+const overlay = (element('highlights') as HTMLCanvasElement).getContext('2d')!
+let reveal = false
+let objects: ReturnType<typeof objectsIn> = []
+let exits: Point[] = []
 const collected = new Map<string, number>()
 
 function cancel() {
@@ -59,13 +72,14 @@ function camera(x: number, y: number) {
   cameraX = Math.max(0, Math.min(background.width - (room === 'volcano_village' ? 940 : 900), x))
   cameraY = Math.max(0, Math.min(background.height - (room === 'jungle_leisure_outlet' ? 595 : 500), y))
   scene.position.set(20 - cameraX, 37 - cameraY)
+  if (reveal) highlight()
   bubble.style.left = (player.actor.x + scene.x) / 9.25 + '%'
   bubble.style.top = (player.actor.y + scene.y - 94) / 6 + '%'
 }
 
 function drawDecor() {
   for (const child of furniture.removeChildren()) child.destroy()
-  if (room !== home) return
+  if (room !== home()) return
   for (const piece of state.decor) {
     const item = items.find(i => i.id === piece.id && i.slot === 'decor')
     if (!item) continue
@@ -84,11 +98,12 @@ function refresh() {
 }
 
 function showGem() {
-  gem.visible = !room.startsWith('home') && (collected.get(room) ?? 0) <= Date.now()
+  gem.visible = !room.startsWith('home') && (collected.get(playerKey(room)) ?? 0) <= Date.now()
   if (gem.visible) {
     const point = nav.nearest({ x: background.width / 2 + 120, y: 390 })
     gem.position.set(point.x, point.y)
   }
+  if (reveal) highlight()
   app.render()
 }
 
@@ -104,6 +119,14 @@ async function readMask(url: string) {
   const bytes = context.getImageData(0, 0, image.width, image.height).data
   const pixels = new Uint8Array(image.width * image.height)
   for (let i = 0; i < pixels.length; i++) pixels[i] = bytes[4 * i]
+  const pads = new Map<number, Point>()
+  for (let i = 0; i < pixels.length; i++) {
+    const value = pixels[i]
+    if (value && value !== 255 && !pads.has(value)) {
+      pads.set(value, { x: i % image.width, y: Math.floor(i / image.width) })
+    }
+  }
+  exits = Array.from(pads.values())
   return navigation(image.width, image.height, pixels)
 }
 
@@ -125,6 +148,8 @@ async function travel(id: string) {
     const previous = room
     room = id
     enterRoom(id)
+    objects = objectsIn(id)
+    overlay.clearRect(0, 0, 925, 600)
     nav = mask
     background.texture = back
     foreground.texture = front
@@ -149,7 +174,7 @@ function openCatalog(shop: string | null) {
   if (loading) return
   cancel()
   catalog(shop, refresh, async item => {
-    if (room !== home && !await travel(home)) return
+    if (room !== home() && !await travel(home())) return
     placing = item
     message('Click the floor to place ' + item.name + ' · Cancel', true)
   })
@@ -182,16 +207,61 @@ function shopAt(p: Point) {
   if (room === 'volcano_village' && p.x > 1140 && p.y < 345) return 'dock'
 }
 
+function objectAt(p: Point) {
+  let found
+  let nearest = Infinity
+  for (const obj of objects) {
+    const distance = Math.hypot(p.x - obj.x, p.y - obj.y)
+    if (distance <= obj.radius && distance < nearest) {
+      nearest = distance
+      found = obj
+    }
+  }
+  return found
+}
+
+function highlight(selected?: Point) {
+  overlay.clearRect(0, 0, 925, 600)
+  if (!reveal && !selected) return
+  overlay.save()
+  overlay.beginPath()
+  overlay.rect(40, 38, 845, 490)
+  overlay.clip()
+  overlay.translate(scene.x, scene.y)
+  function ring(point: Point, radius: number) {
+    overlay.beginPath()
+    overlay.arc(point.x, point.y, radius, 0, Math.PI * 2)
+    overlay.fillStyle = '#ffe46e30'
+    overlay.fill()
+    overlay.strokeStyle = '#573814'
+    overlay.lineWidth = 4
+    overlay.stroke()
+    overlay.strokeStyle = '#ffed82'
+    overlay.lineWidth = 2
+    overlay.stroke()
+  }
+  if (reveal) {
+    const points = [...objects, ...people(), ...storySpots(room), ...exits]
+    if (room === 'tutorial_island') points.push(...tutorialSpots)
+    if (gem.visible) points.push(gem)
+    for (const point of points) ring(point, 13)
+  }
+  if (selected) ring(selected, 24)
+  overlay.restore()
+}
+
 function hover(event: PointerEvent) {
   if (loading || !room) return
   const p = point(event)
   const exit = rooms[room].exits[nav.at(p)]
   const part = room === 'tutorial_island' ? tutorialAt(p.x, p.y) : undefined
-  const label = part ?? rooms[exit]?.name ?? personAt(p.x, p.y)?.name ?? (shopAt(p) ? 'Shop' : nearGem(p) ? 'Collect gem' : '')
+  const label = part ?? storyAt(room, p.x, p.y) ?? rooms[exit]?.name ?? personAt(p.x, p.y)?.name ??
+    objectAt(p)?.label ?? (shopAt(p) ? 'Shop' : nearGem(p) ? 'Collect gem' : '')
+  highlight(label ? p : undefined)
   hint.hidden = !label
-  hint.textContent = label
+  hint.textContent = t(label)
   hint.style.left = Math.max(10, Math.min(90, (p.x + scene.x) / 9.25)) + '%'
-  hint.style.top = (p.y + scene.y - 12) / 6 + '%'
+  hint.style.top = Math.max(8, (p.y + scene.y - 27) / 6) + '%'
   app.canvas.style.cursor = label ? 'pointer' : 'default'
 }
 
@@ -199,6 +269,8 @@ function move(event: PointerEvent) {
   if (loading || !room) return
   const p = point(event)
   const hit = nav.at(p)
+  hint.hidden = true
+  highlight()
   if (placing) {
     if (hit !== 0) return
     place(placing, p.x, p.y)
@@ -207,8 +279,29 @@ function move(event: PointerEvent) {
     return
   }
   if (room === 'tutorial_island' && interactTutorial(p.x, p.y, message, () => travel(market))) return
+  if (interactStory(room, p.x, p.y, message, play)) {
+    highlight()
+    return
+  }
   const person = personAt(p.x, p.y)
   if (person && !rooms[room].exits[hit]) return talk(person.id, () => openCatalog(shopHere()))
+  const object = objectAt(p)
+  if (object && !rooms[room].exits[hit]) {
+    object.activate({
+      sound, play, travel, message, shop: () => openCatalog(shopHere()),
+      sit(x, y) {
+        path = []
+        player.actor.position.set(x, y)
+        animate(0, 0)
+        app.render()
+      },
+    })
+    if (!loading) {
+      objects = objectsIn(room)
+      highlight()
+    }
+    return
+  }
   const shop = shopAt(p)
   if (shop && !rooms[room].exits[hit]) return openCatalog(shop)
   const findGem = nearGem(p)
@@ -246,7 +339,7 @@ function update(dt: number) {
     camera(x, Math.min(actor.y - 110, Math.max(cameraY, actor.y - 430)))
     if (!path.length && pickup && gem.visible) {
       pickup = false
-      collected.set(room, Date.now() + 25000)
+      collected.set(playerKey(room), Date.now() + 25000)
       window.setTimeout(showGem, 25100)
       collect(15)
       message(gather() ? '+15 coins · Daily bonus +100!' : '+15 coins · ' + progress() + '/9 gems')
@@ -266,20 +359,74 @@ function button(label: string, x: number, y: number, action: () => void) {
   control.style.top = y / 6 + '%'
   control.onclick = action
   document.querySelector('nav')!.append(control)
+  return control
 }
 
 function controls() {
   const map = () => showMap(room, travel)
+  const input = document.querySelector('main form input') as HTMLInputElement
+  function say(text: string) {
+    bubble.textContent = text.trim().slice(0, 72)
+    bubble.hidden = !bubble.textContent
+    if (bubble.textContent) {
+      logChat(account?.name ?? 'Guest', bubble.textContent)
+      guests.send(bubble.textContent)
+    }
+    clearTimeout(speechTimeout)
+    speechTimeout = window.setTimeout(() => bubble.hidden = true, 4500)
+  }
+  const guide = (tab: number) => panels(message, say, tab)
+  function toolbar(label: string, x: number, y: number, action: () => void) {
+    const control = button(label, x, y, action)
+    const sprite = icon(label)
+    if (sprite) {
+      sprite.style.zoom = 'var(--hud-scale)'
+      control.append(sprite)
+    } else control.textContent = label
+    return control
+  }
+  const main = document.querySelector('main')!
+  new ResizeObserver(([entry]) => {
+    main.style.setProperty('--hud-scale', String(entry.contentRect.width / 925))
+  }).observe(main)
+  toolbar('Chat history', 212, 551, () => guide(2))
+  toolbar('Quick chat', 247, 551, () => guide(1))
+  toolbar('Quality', 707, 551, () => guide(5))
+  toolbar('Rewards', 748, 551, () => guide(3))
+  button('Players', 560, 42, openSocial)
+  button('Battle', 410, 42, () => play('war'))
+  button('Actions', 485, 42, () => guide(1))
+  const show = button('Highlight objects', 177, 551, () => {
+    reveal = !reveal
+    show.setAttribute('aria-pressed', String(reveal))
+    highlight()
+  })
   button('Profile', 300, 42, () => {
     const dialog = document.createElement('dialog')
     dialog.className = 'activity'
     const heading = document.createElement('header')
-    heading.textContent = 'Guest · ' + state.owned.length + ' items · ' + progress() + '/9 gems'
+    heading.textContent = (account?.name ?? 'Guest') + ' · ' + state.owned.length + ' items · ' + progress() + '/9 gems'
     const close = document.createElement('button')
     close.textContent = '×'
     close.onclick = () => dialog.close()
     heading.append(close)
     dialog.append(heading)
+    choice(dialog, account ? 'Players & mail' : 'Sign in / Register', () => {
+      dialog.close()
+      openSocial()
+    })
+    choice(dialog, 'Quest journal', () => {
+      dialog.close()
+      const journal = panel('Quest journal')
+      for (const hint of storyLog()) {
+        const line = document.createElement('p')
+        line.textContent = hint
+        journal.append(line)
+      }
+    })
+    choice(dialog, 'Island artwork', () => { dialog.close(); showArtwork() })
+    choice(dialog, 'Game and panel symbols', () => { dialog.close(); showSymbols() })
+    choice(dialog, 'Interface icons', () => { dialog.close(); showIcons() })
     for (const [look, label] of Object.entries({ '1M': 'Yeknom 1', '1F': 'Yeknom 2', '2M': 'Huhu 1', '2F': 'Huhu 2' })) {
       const choice = document.createElement('button')
       choice.textContent = label + (look === state.look ? ' ✓' : '')
@@ -296,23 +443,24 @@ function controls() {
   })
   button('Inventory', 339, 42, () => openCatalog(null))
   button('Map', 380, 42, map)
-  button('Home', 594, 42, () => travel(home))
+  button('Home', 594, 42, () => travel(home()))
   button('Wave', 662, 42, () => {
     if (!path.length) { wave = 1; app.start() }
   })
   button('Activities', 816, 23, () => activitiesMenu(() => openCatalog(shopHere())))
   button('Sound', 845, 23, () => message(toggleSound() ? 'Sound on' : 'Sound off'))
   button('Travel', 763, 23, map)
-  button('Help', 788, 23, () => message('Click to walk. Click a character to talk. Use the map to travel, the purse to shop, and the yellow star for games. Arrow keys scroll.'))
+  button('Help', 788, 23, () => guide(0))
   button('Fullscreen', 874, 23, () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())
   element('balance').onclick = () => openCatalog(shopHere())
   notice.onclick = cancel
   app.canvas.onpointerdown = move
   app.canvas.onpointermove = hover
-  app.canvas.onpointerleave = () => hint.hidden = true
+  app.canvas.onpointerleave = () => { hint.hidden = true; highlight() }
   document.onkeydown = event => {
     if (event.key === 'Escape') cancel()
     if (event.target instanceof HTMLInputElement || document.querySelector('dialog[open]')) return
+    if (event.key.toLowerCase() === 'h' && !event.repeat) show.click()
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       pan = event.key === 'ArrowLeft' ? -1 : 1
       app.start()
@@ -321,18 +469,17 @@ function controls() {
   window.onblur = document.onkeyup = () => pan = 0
   document.querySelector('form')!.onsubmit = event => {
     event.preventDefault()
-    const input = document.querySelector('input')!
-    bubble.textContent = input.value.trim()
+    say(input.value)
     input.value = ''
-    bubble.hidden = !bubble.textContent
-    if (bubble.textContent) guests.send(bubble.textContent)
-    clearTimeout(speechTimeout)
-    speechTimeout = window.setTimeout(() => bubble.hidden = true, 4500)
   }
 }
 
 async function start() {
-  await app.init({ width: 925, height: 600, autoStart: false, background: 0x153c2d })
+  await app.init({ resolution: quality, width: 925, height: 600, autoStart: false, background: 0x153c2d })
+  window.addEventListener('island-quality', () => {
+    app.renderer.resize(925, 600, quality)
+    app.render()
+  })
   element('world').append(app.canvas)
   player = await createAvatar()
   const ui = await Assets.load<Spritesheet>('/sheets/interface.json')
@@ -341,11 +488,19 @@ async function start() {
   gem.anchor.set(.5)
   gem.scale.set(.72)
   app.stage.addChild(scene, new Sprite(ui.textures.hud))
-  guests = connectGuests(player.actor, () => app.render())
+  guests = connectGuests(player.actor, () => app.render(), data => receiveSocial(data, () => {
+    if (room) {
+      objects = objectsIn(room)
+      refresh()
+      showGem()
+      if (account) document.querySelector('main')!.hidden = false
+    }
+  }, message))
   scene.addChild(background, furniture, gem, guests.layer, player.actor, foreground)
   app.ticker.maxFPS = 21
   app.ticker.add(ticker => update(ticker.deltaMS / 1000))
   await travel(market)
   controls()
+  if (account || !location.pathname.startsWith('/game')) document.querySelector('main')!.hidden = false
 }
 start()

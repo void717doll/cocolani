@@ -4,19 +4,11 @@ import { challenges } from './challenges.ts'
 import { battle } from './battle.ts'
 import { backgammon } from './backgammon.ts'
 import type { Arcade, Game } from './arcadeTypes'
-import { collect, state } from './state.ts'
+import { storyWin } from './story.ts'
+import { account, playerKey, sendCommand, collect, state } from './state.ts'
 
-export const games: Record<string, string> = {
-  crystal_caves: 'Crystal caves', huhu_cactussearch: 'Cactus search',
-  huhu_cogcalamity: 'Cog calamity', huhu_gemswap: 'Huhu gem swap',
-  huhu_glue: 'Glue', huhu_hoverrace: 'Hover race', huhu_river: 'Huhu river',
-  huhu_sheepshelter: 'Sheep shelter', invaders_coco: 'Invaders',
-  jumping: 'Jumping', mahjongg: 'Mahjongg', tower: 'Tower',
-  volcano_lavatube: 'Lava tube', yek_coconut: 'Coconut',
-  yek_fishing: 'Fishing', yek_gemswap: 'Yeknom gem swap',
-  yek_marble: 'Marbles', yek_temple_puz: 'Temple puzzle',
-  yeknom_river: 'Yeknom river', war: 'Island battle', backgammon: 'Backgammon',
-}
+import { games } from './games.ts'
+export { games }
 
 const actionGames = ['invaders_coco', 'jumping', 'huhu_hoverrace', 'huhu_river', 'yeknom_river', 'huhu_sheepshelter', 'yek_coconut']
 const puzzleGames = ['huhu_cactussearch', 'huhu_gemswap', 'yek_gemswap', 'mahjongg', 'yek_temple_puz', 'volcano_lavatube', 'tower']
@@ -40,7 +32,7 @@ async function loadArt() {
 
 let artwork: ReturnType<typeof loadArt> | undefined
 
-export async function run(dialog: HTMLDialogElement, id: string) {
+export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['peer']) {
   const canvas = document.createElement('canvas')
   canvas.width = 640
   canvas.height = 420
@@ -49,7 +41,8 @@ export async function run(dialog: HTMLDialogElement, id: string) {
   const status = document.createElement('output')
   const restart = document.createElement('button')
   restart.textContent = 'Restart'
-  footer.append(status, restart)
+  footer.append(status)
+  if (!peer) footer.append(restart)
   dialog.append(canvas, footer)
   status.textContent = 'Loading…'
   const ctx = canvas.getContext('2d')!
@@ -58,7 +51,13 @@ export async function run(dialog: HTMLDialogElement, id: string) {
   let game: Game
   let frame = 0
   let previous = 0
-  const key = 'cocolani.best.' + id
+  const key = playerKey('cocolani.best.' + id)
+  const pending: [number, number, boolean][] = []
+  if (peer) dialog.addEventListener('remote', event => {
+    const input = (event as CustomEvent<[number, number, boolean]>).detail
+    if (!game) pending.push(input)
+    else if (!ended) game.receive?.(...input)
+  })
   artwork ??= loadArt()
   const art = await artwork.catch(() => null)
   if (!art) {
@@ -68,7 +67,7 @@ export async function run(dialog: HTMLDialogElement, id: string) {
   }
   if (!dialog.open) return
   const api: Arcade = {
-    ctx, keys,
+    ctx, keys, peer,
     image(name, x, y, w, h) {
       const sprite = art.frames[name]?.frame
       if (sprite) ctx.drawImage(art.image, sprite.x, sprite.y, sprite.w, sprite.h, x-w/2, y-h/2, w, h)
@@ -77,9 +76,10 @@ export async function run(dialog: HTMLDialogElement, id: string) {
       if (ended) return
       ended = true
       const value = Math.max(0, Math.round(score))
-      let best = value
+      if (account) sendCommand('score', {game: id, value, won})
+      let best = Math.max(value, account?.scores[id] ?? 0)
       try {
-        best = Math.max(value, Number(localStorage.getItem(key)) || 0)
+        best = Math.max(best, Number(localStorage.getItem(key)) || 0)
         localStorage.setItem(key, String(best))
       } catch { /* scores remain local to this round */ }
       if (won) {
@@ -87,6 +87,7 @@ export async function run(dialog: HTMLDialogElement, id: string) {
         document.getElementById('balance')!.textContent = String(state.coins)
       }
       status.textContent = (won ? 'You won! +25 coins' : 'Game over') + ' · Score ' + value + ' · Best ' + best
+      if (won) storyWin(id, text => status.textContent += ' · ' + text)
       restart.textContent = 'Play again'
     },
   }
@@ -103,7 +104,9 @@ export async function run(dialog: HTMLDialogElement, id: string) {
     cancelAnimationFrame(frame)
     ended = false
     keys.clear()
+    if (account) sendCommand('round', {game: id})
     game = createGame(id, api)
+    for (const input of pending.splice(0)) game.receive?.(...input)
     restart.textContent = 'Restart'
     status.textContent = game.help
     canvas.focus()

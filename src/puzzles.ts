@@ -1,3 +1,4 @@
+import { gameText } from './language.ts'
 import type { Arcade, Game } from './arcadeTypes'
 
 const colors = ['#ff745b', '#ffd34c', '#56d7d4', '#b594fa', '#93d656', '#f187bb', '#75a7ff']
@@ -36,7 +37,7 @@ export function puzzles(id: string, api: Arcade): Game {
     c.font = `bold ${size}px sans-serif`
     c.textAlign = 'center'
     c.textBaseline = 'middle'
-    c.fillText(String(value), x, y)
+    c.fillText(gameText(String(value)), x, y)
   }
 
   function header(dt: number, label: string) {

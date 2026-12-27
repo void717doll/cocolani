@@ -1,3 +1,5 @@
+import { arabic, toggleLanguage } from './language'
+import { account } from './state'
 import data from './activities.json'
 import conversations from './dialogue.json'
 import './activities.css'
@@ -15,8 +17,7 @@ type Dialogue = {
 }
 const activities = data as unknown as Record<string, Activity>
 const scripts = conversations as unknown as Record<string, Dialogue>
-let arabic = false
-let sound = false
+export let sound = false
 let tracks: HTMLAudioElement[] = []
 let current: Activity
 function playAudio() {
@@ -43,17 +44,18 @@ export function toggleSound() {
   return sound
 }
 
-function choice(container: HTMLElement, text: string, action: () => void) {
+export function choice(container: HTMLElement, text: string, action: () => void) {
   const button = document.createElement('button')
   button.textContent = text
   button.onclick = action
   container.append(button)
 }
 
-function panel(title: string) {
+export function panel(title: string) {
   const dialog = document.createElement('dialog')
   dialog.className = 'activity'
   const heading = document.createElement('header')
+  if (title === account?.name) heading.translate = false
   heading.textContent = title
   choice(heading, '×', () => dialog.close())
   dialog.append(heading)
@@ -63,7 +65,7 @@ function panel(title: string) {
   return dialog
 }
 
-function play(id: string) {
+export function play(id: string) {
   const dialog = panel(games[id])
   dialog.classList.add('player')
   run(dialog, id)
@@ -112,21 +114,21 @@ export function activitiesMenu(shop: () => void) {
   const dialog = panel('Island activities')
   const list = document.createElement('section')
   dialog.append(list)
-  function display() {
-    list.replaceChildren()
-    choice(list, arabic ? 'English' : 'العربية', () => { arabic = !arabic; display() })
-    for (const [id] of current.people) {
-      choice(list, script(id).name, () => { dialog.close(); talk(id, shop) })
-    }
-    choice(list, 'Shop', () => { dialog.close(); shop() })
-    const heading = document.createElement('h3')
-    heading.textContent = 'Arcade'
-    list.append(heading)
-    const grid = document.createElement('div')
-    list.append(grid)
-    for (const id of new Set([...current.games, ...Object.keys(games)])) {
-      choice(grid, games[id], () => { dialog.close(); play(id) })
-    }
+  choice(list, arabic ? 'English' : 'العربية', toggleLanguage)
+  for (const [id] of current.people) {
+    choice(list, script(id).name, () => { dialog.close(); talk(id, shop) })
   }
-  display()
+  choice(list, 'Shop', () => { dialog.close(); shop() })
+  const heading = document.createElement('h3')
+  heading.textContent = 'Arcade'
+  list.append(heading)
+  const grid = document.createElement('div')
+  list.append(grid)
+  for (const id of new Set([...current.games, ...Object.keys(games)])) {
+    choice(grid, games[id], () => { dialog.close(); play(id) })
+  }
+}
+
+export function people() {
+  return current.people.map(([id, x, y]) => ({x, y: y - 30, label: script(id).name}))
 }

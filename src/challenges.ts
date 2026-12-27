@@ -1,3 +1,4 @@
+import { gameText } from './language.ts'
 import type { Arcade, Game } from './arcadeTypes'
 
 const ink = '#14273b'
@@ -20,7 +21,7 @@ function brushes(c: CanvasRenderingContext2D) {
     c.textBaseline = 'middle'
     c.fillStyle = color
     c.font = `bold ${size}px sans-serif`
-    c.fillText(value, x, y)
+    c.fillText(gameText(value), x, y)
   }
   return { box, oval, text }
 }

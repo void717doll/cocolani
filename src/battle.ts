@@ -1,3 +1,4 @@
+import { gameText } from './language.ts'
 import { gameRandom } from './arcadeTypes.ts'
 import type { Arcade, Game } from './arcadeTypes'
 
@@ -90,7 +91,7 @@ export function battle({ ctx, image, end, peer }: Arcade): Game {
     ctx.fillStyle = '#fff4ce'
     ctx.font = 'bold 15px sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText(value, x, y)
+    ctx.fillText(gameText(value), x, y)
   }
   return {
     help: (peer ? (seat ? 'you are huhu. ' : 'you are yeknom. ') : '') + 'drag up toward your opponent and release to throw. choose a weapon below.',

@@ -1,3 +1,4 @@
+import { gameText } from './language.ts'
 import type { Arcade, Game } from './arcadeTypes'
 
 const arrows = ['←', '↑', '→', '↓']
@@ -22,7 +23,7 @@ export function action(id: string, api: Arcade): Game {
     c.font = 'bold ' + size + 'px sans-serif'
     c.textAlign = 'center'
     c.textBaseline = 'middle'
-    c.fillText(text, x, y)
+    c.fillText(gameText(text), x, y)
   }
   function panel(text: string) {
     box(0, 0, 640, 40, ink)

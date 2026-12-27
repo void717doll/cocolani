@@ -35,3 +35,14 @@
 .activity.player footer { display: flex; align-items: center; gap: 8px; min-height: 40px }
 .activity.player output { flex: 1 }
 .activity.player footer button { width: auto }
+.activity input, .activity select {
+  box-sizing: border-box;
+  width: 100%;
+  margin-block: 4px;
+  padding: 8px;
+  border: 1px solid #815332;
+  border-radius: 5px;
+  font: inherit;
+}
+.activity > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px }
+.activity p { overflow-wrap: anywhere }
