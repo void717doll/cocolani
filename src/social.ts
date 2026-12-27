@@ -121,7 +121,6 @@ export function receiveSocial(data: Packet, refresh: () => void, message: (text:
         menu?.close()
         invitation?.close()
         match?.close()
-        message(account ? 'Signed in as ' + account.name : 'Back in guest mode')
       } else if (menu?.open) {
         const fields = Array.from(menu.querySelectorAll('input'), input => input.value)
         const scroll = menu.querySelector('article')!.scrollTop

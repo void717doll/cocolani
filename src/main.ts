@@ -230,9 +230,9 @@ function objectAt(p: Point) {
   return found
 }
 
-function highlight(selected?: Point) {
+function highlight() {
   overlay.clearRect(0, 0, 925, 600)
-  if (!reveal && !selected) return
+  if (!reveal) return
   overlay.save()
   overlay.beginPath()
   overlay.rect(40, 38, 845, 490)
@@ -250,13 +250,10 @@ function highlight(selected?: Point) {
     overlay.lineWidth = 2
     overlay.stroke()
   }
-  if (reveal) {
-    const points = [...objects, ...people(), ...storySpots(room), ...exits]
-    if (room === 'tutorial_island') points.push(...tutorialSpots)
-    if (gem.visible) points.push(gem)
-    for (const point of points) ring(point, 13)
-  }
-  if (selected) ring(selected, 24)
+  const points = [...objects, ...people(), ...storySpots(room), ...exits]
+  if (room === 'tutorial_island') points.push(...tutorialSpots)
+  if (gem.visible) points.push(gem)
+  for (const point of points) ring(point, 13)
   overlay.restore()
 }
 
@@ -267,12 +264,12 @@ function hover(event: PointerEvent) {
   const part = room === 'tutorial_island' ? tutorialAt(p.x, p.y) : undefined
   const label = part ?? storyAt(room, p.x, p.y) ?? rooms[exit]?.name ?? personAt(p.x, p.y)?.name ??
     objectAt(p)?.label ?? (shopAt(p) ? 'Shop' : nearGem(p) ? 'Collect gem' : '')
-  highlight(label ? p : undefined)
-  hint.hidden = !label
+  app.canvas.style.cursor = label ? 'pointer' : 'default'
+  hint.hidden = !reveal || !label
+  if (hint.hidden) return
   hint.textContent = t(label)
   hint.style.left = Math.max(10, Math.min(90, (p.x + scene.x) / 9.25)) + '%'
   hint.style.top = Math.max(8, (p.y + scene.y - 27) / 6) + '%'
-  app.canvas.style.cursor = label ? 'pointer' : 'default'
 }
 
 function move(event: PointerEvent) {
@@ -366,7 +363,11 @@ function update(dt: number) {
       collected.set(playerKey(room), Date.now() + 25000)
       window.setTimeout(showGem, 25100)
       collect(15)
-      message(gather() ? '+15 coins · Daily bonus +100!' : '+15 coins · ' + progress() + '/9 gems')
+      gather()
+      const balance = element('balance')
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        balance.animate([{ transform: 'translateY(-35%)' }, { transform: 'none' }], 300)
+      }
       showGem()
       refresh()
     }
@@ -422,6 +423,7 @@ function controls() {
   button('Actions', 485, 42, () => guide(1))
   const show = button('Highlight objects', 177, 551, () => {
     reveal = !reveal
+    hint.hidden = true
     show.setAttribute('aria-pressed', String(reveal))
     highlight()
   })
@@ -491,7 +493,8 @@ function controls() {
     if (!path.length) { wave = 1; app.start() }
   })
   button('Activities', 816, 23, () => activitiesMenu(() => openCatalog(shopHere())))
-  button('Sound', 845, 23, () => message(toggleSound() ? 'Sound on' : 'Sound off'))
+  const audio = button('Sound', 845, 23, () => audio.setAttribute('aria-pressed', String(toggleSound())))
+  audio.setAttribute('aria-pressed', String(sound))
   button('Travel', 763, 23, map)
   button('Help', 788, 23, () => guide(0))
   button('Fullscreen', 874, 23, () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())

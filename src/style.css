@@ -19,25 +19,29 @@ canvas { touch-action: none }
 button { font: inherit; cursor: pointer; padding: 0; background: transparent; border: none }
 nav button, #balance, #location, form, #notice, #hint { position: absolute; font-size: 1.45cqw }
 nav button { translate: -50% -50%; width: 3.7%; height: 5.6%; border-radius: 50% }
-nav button:hover, #balance:hover { background: #ffde5840 }
-#balance { right: 6.1%; width: 8.2%; top: 90.8%; height: 2.6%; background: #d5ddc6; border-radius: 1em }
+nav button:hover { background: #ffde5840 }
+#balance {
+  left: 88%;
+  width: 6%;
+  top: 90.8%;
+  height: 2.6%;
+  font-variant-numeric: tabular-nums;
+}
+#balance:hover { text-decoration: underline }
 #location { top: 90.7%; left: 4.9%; width: 13%; text-align: center; color: #332312; font-size: 1.35cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 form { left: 31%; top: 89.8%; width: 38%; height: 3.4%; display: flex }
 form input { width: 85%; border: none; background: transparent; color: white; font: inherit }
 form button { width: 15% }
 #notice, #hint {
-  color: #201909;
-  border: 2px solid #40290f;
-  border-radius: .65em;
-  background: #fff4cb;
-  padding: .45em .8em;
+  color: #161616;
+  background: transparent url(/sheets/gui-0.png) 18.27% 23.9% / 1163.64% 2928% no-repeat;
+  padding: .45em 1em;
   translate: -50% -100%;
-  max-width: 40%;
+  max-width: 45%;
   overflow-wrap: anywhere;
 }
-#notice { left: 50%; top: 20% }
-#hint { pointer-events: none; text-align: center }
-#hint { font-size: 1.3cqw; white-space: nowrap }
+#notice { left: 50%; top: 87% }
+#hint { pointer-events: none; text-align: center; font-size: 1.3cqw; white-space: nowrap }
 #highlights { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 nav button:hover, nav button:focus-visible, nav button[aria-pressed=true] {
   outline: 2px solid #ffdc61;
