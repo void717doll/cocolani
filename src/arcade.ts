@@ -34,6 +34,7 @@ const artwork: Record<string, ReturnType<typeof loadArt>> = {}
 
 export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['peer']) {
   dialog.dataset.game = id
+  dialog.setAttribute('aria-label', games[id])
   dialog.querySelector('header button')?.setAttribute('aria-label', 'Close')
   const canvas = document.createElement('canvas')
   canvas.width = 640
@@ -78,6 +79,7 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
     end(score, won) {
       if (ended) return
       ended = true
+      dialog.classList.remove('playing')
       const value = Math.max(0, Math.round(score))
       if (account) sendCommand('score', {game: id, value, won})
       let best = Math.max(value, account?.scores[id] ?? 0)
@@ -111,6 +113,8 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
     game = createGame(id, api)
     for (const input of pending.splice(0)) game.receive?.(...input)
     restart.textContent = 'Restart'
+    dialog.classList.add('playing')
+    canvas.setAttribute('aria-label', game.help)
     status.textContent = game.help
     canvas.focus()
     previous = performance.now()
