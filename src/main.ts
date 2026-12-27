@@ -377,6 +377,7 @@ function update(dt: number) {
 
 function button(label: string, x: number, y: number, action: () => void) {
   const control = document.createElement('button')
+  control.dataset.action = label
   control.title = label
   control.setAttribute('aria-label', label)
   control.style.left = x / 9.25 + '%'
@@ -451,38 +452,37 @@ function controls() {
   login.className = 'hud-link'
   login.textContent = t('Login')
   button('Profile', 300, 42, () => {
-    const dialog = document.createElement('dialog')
-    dialog.className = 'activity'
-    const heading = document.createElement('header')
-    heading.textContent = (account?.name ?? 'Guest') + ' · ' + state.owned.length + ' items · ' + progress() + '/9 gems'
-    const close = document.createElement('button')
-    close.textContent = '×'
-    close.onclick = () => dialog.close()
-    heading.append(close)
-    dialog.append(heading)
-    choice(dialog, account ? 'Players & mail' : 'Sign in / Register', () => {
+    const dialog = panel(account?.name ?? t('Guest'))
+    dialog.classList.add('island-menu')
+    const list = document.createElement('section')
+    const summary = document.createElement('strong')
+    summary.textContent = state.owned.length + ' ' + t('items') + ' · ' + progress() + '/9 ' + t('gems')
+    summary.style.gridColumn = '1 / -1'
+    list.append(summary)
+    dialog.append(list)
+    choice(list, account ? 'Players & mail' : 'Sign in / Register', () => {
       dialog.close()
       openSocial()
     })
-    choice(dialog, 'Quest journal', () => {
+    choice(list, 'Quest journal', () => {
       dialog.close()
       const journal = panel('Quest journal')
+      journal.classList.add('guide', 'social')
+      const article = document.createElement('article')
+      journal.append(article)
       for (const hint of storyLog()) {
         const line = document.createElement('p')
         line.textContent = hint
-        journal.append(line)
+        article.append(line)
       }
     })
-    choice(dialog, 'Island artwork', () => { dialog.close(); showArtwork() })
-    choice(dialog, 'Game and panel symbols', () => { dialog.close(); showSymbols() })
-    choice(dialog, 'Interface icons', () => { dialog.close(); showIcons() })
-    choice(dialog, 'Choose your character', () => {
+    choice(list, 'Island artwork', () => { dialog.close(); showArtwork() })
+    choice(list, 'Game and panel symbols', () => { dialog.close(); showSymbols() })
+    choice(list, 'Interface icons', () => { dialog.close(); showIcons() })
+    choice(list, 'Choose your character', () => {
       dialog.close()
       character(false, refresh)
     })
-    document.body.append(dialog)
-    dialog.onclose = () => dialog.remove()
-    dialog.showModal()
   })
   button('Inventory', 339, 42, () => openCatalog(null))
   button('Map', 380, 42, map)

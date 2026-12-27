@@ -4,11 +4,12 @@ import { games } from './games'
 import { arabic, t } from './language'
 import { progress } from './quest'
 import { account, playerKey, state } from './state'
+import './panels.css'
 
 const history: { name: string, text: string }[] = []
 let owner = ''
 const qualityKey = 'cocolani.quality'
-export let quality = 1
+const resolutions = [1, .75, .5]
 
 function saved(key: string) {
   try {
@@ -19,7 +20,9 @@ function saved(key: string) {
 }
 
 const resolution = Number(saved(qualityKey))
-if ([1, .8, .6].includes(resolution)) quality = resolution
+export let quality = resolutions.includes(resolution) ? resolution : 1
+if (resolution === .8) quality = .75
+if (resolution === .6) quality = .5
 
 function chat() {
   const key = playerKey('chat')
@@ -154,7 +157,7 @@ export function panels(message: (text: string) => void, say: (text: string) => v
     })
     const count = scores.filter(row => row.played).length
     line(page, label(`games played · ${count}/${scores.length}`, `الألعاب التي جربتها · ${count}/${scores.length}`))
-    const detail = document.createElement('section')
+    const detail = document.createElement('article')
     page.append(detail)
     for (const { id, best, played } of scores) {
       choice(page, t(games[id]) + ' · ' + (played ? best : '—'), () => {
@@ -167,20 +170,25 @@ export function panels(message: (text: string) => void, say: (text: string) => v
   })
   tab(label('quality', 'جودة العرض'), () => {
     const options = [label('high', 'عالية'), label('medium', 'متوسطة'), label('low', 'منخفضة')]
-    const values = [1, .8, .6]
     function display() {
       page.replaceChildren()
       line(page, label('lower the resolution if movement feels slow.', 'خفّض الدقة إذا كانت الحركة بطيئة.'))
-      values.forEach((value, i) => choice(page, (quality === value ? '✓ ' : '') + options[i], () => {
-        quality = value
-        try {
-          localStorage.setItem(qualityKey, String(value))
-        } catch {
-          message(label('quality changed for this session only.', 'تغيّرت الجودة لهذه الجلسة فقط.'))
-        }
-        window.dispatchEvent(new Event('island-quality'))
-        display()
-      }))
+      for (const [i, value] of resolutions.entries()) {
+        choice(page, options[i], () => {
+          quality = value
+          try {
+            localStorage.setItem(qualityKey, String(value))
+          } catch {
+            message(label('quality changed for this session only.', 'تغيّرت الجودة لهذه الجلسة فقط.'))
+          }
+          window.dispatchEvent(new Event('island-quality'))
+          display()
+        })
+        const button = page.lastElementChild!
+        button.className = 'resolution'
+        button.setAttribute('aria-pressed', String(quality === value))
+        button.setAttribute('data-quality', String(i))
+      }
     }
     display()
   })

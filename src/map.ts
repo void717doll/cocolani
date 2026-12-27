@@ -1,3 +1,4 @@
+import { t } from './language'
 import { Assets, type Spritesheet, Texture } from 'pixi.js'
 import world from './world.json'
 import './map.css'
@@ -11,48 +12,84 @@ export async function loadRoomArt(id: string): Promise<{ back: Texture, front: T
   return { back: textures[id], front: textures[id + '-front'] ?? Texture.EMPTY }
 }
 
+// original player popup timeline, with the scroll opening followed by the side tab.
+function unfold(paper: HTMLElement, start: number, reverse = false) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const frames = Array.from({length: 8}, (_, i) => {
+    const index = start + i
+    return { backgroundPosition: `-${index % 4 * 512}px -${Math.floor(index / 4) * 345}px`, easing: 'steps(1)' }
+  })
+  paper.animate(frames, { duration: 330, direction: reverse ? 'reverse' : 'normal' })
+}
+
 export function showMap(current: string, travel: (id: string) => void) {
   const dialog = document.createElement('dialog')
-  dialog.className = 'island-map'
-  dialog.setAttribute('aria-label', 'Island map')
+  dialog.className = 'travel-map'
+  dialog.setAttribute('aria-label', t('Island map'))
   dialog.innerHTML = `
+    <div class="paper"></div>
     <header>
-      <h2>Island map</h2>
-      <button aria-label="Close map">×</button>
+      <strong>Map</strong>
+      <button data-tab="Profile"></button>
+      <button data-tab="Rewards"></button>
+      <button data-tab="Inventory"></button>
+      <button aria-label="Map" aria-current="page" disabled></button>
+      <button aria-label="Close map" class="close"></button>
     </header>
-    <div class="islands">
-      <button data-island="jungle_village"><i></i>Jungle Centre</button>
-      <button data-island="volcano_village"><i></i>Volcano Centre</button>
-    </div>
-    <div class="destinations"></div>`
-  dialog.querySelector('button')!.onclick = () => dialog.close()
+    <section>
+      <button class="island"></button>
+      <button data-island="jungle_village">Jungle Centre</button>
+      <button data-island="volcano_village">Volcano Centre</button>
+    </section>
+    <button class="tab" aria-label="Travel" aria-expanded="false"></button>
+    <aside hidden></aside>`
+  const paper = dialog.querySelector<HTMLElement>('.paper')!
+  const island = dialog.querySelector<HTMLButtonElement>('.island')!
+  const tab = dialog.querySelector<HTMLButtonElement>('.tab')!
+  const list = dialog.querySelector('aside')!
+  const close = dialog.querySelector<HTMLButtonElement>('.close')!
+  close.onclick = () => dialog.close()
   dialog.onclose = () => dialog.remove()
-
-  for (const shortcut of dialog.querySelectorAll<HTMLButtonElement>('[data-island]')) {
-    shortcut.onclick = () => {
+  for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
+    const name = button.dataset.tab!
+    button.setAttribute('aria-label', t(name))
+    button.title = t(name)
+    button.onclick = () => {
       dialog.close()
-      travel(shortcut.dataset.island!)
+      document.querySelector<HTMLButtonElement>(`nav [data-action="${name}"]`)?.click()
     }
   }
 
-  const grid = dialog.querySelector('.destinations')!
-  for (const [i, id] of Object.keys(rooms).entries()) {
+  function visit(id: string) {
+    dialog.close()
+    if (id !== current) travel(id)
+  }
+
+  const volcano = current.startsWith('volcano') || current.startsWith('home_tribe2')
+  const centre = volcano ? 'volcano_village' : 'jungle_village'
+  island.classList.toggle('volcano', volcano)
+  island.title = t(rooms[centre].name)
+  island.setAttribute('aria-label', island.title)
+  island.onclick = () => visit(centre)
+  for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-island]')) {
+    button.onclick = () => visit(button.dataset.island!)
+  }
+  for (const [id, room] of Object.entries(rooms)) {
     const button = document.createElement('button')
-    const preview = document.createElement('i')
-    const x = 3 + i % 6 * 326
-    const y = 3 + Math.floor(i / 6) * 186
-    preview.style.backgroundPosition = `${100 * x / (1956 - 320)}% ${100 * y / (1488 - 180)}%`
-    button.append(preview, rooms[id].name)
-    if (id === current) {
-      button.setAttribute('aria-current', 'location')
-      button.insertAdjacentHTML('beforeend', '<span>You are here</span>')
-    }
-    button.onclick = () => {
-      dialog.close()
-      if (id !== current) travel(id)
-    }
-    grid.append(button)
+    button.textContent = t(room.name)
+    if (id === current) button.setAttribute('aria-current', 'location')
+    button.onclick = () => visit(id)
+    list.append(button)
+  }
+  tab.onclick = () => {
+    const open = list.hidden
+    list.hidden = !open
+    tab.setAttribute('aria-expanded', String(open))
+    dialog.classList.toggle('expanded', open)
+    unfold(paper, 8, !open)
+    if (open) list.querySelector('[aria-current]')?.scrollIntoView({block: 'center'})
   }
   document.body.append(dialog)
   dialog.showModal()
+  unfold(paper, 0)
 }

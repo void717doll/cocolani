@@ -111,22 +111,36 @@ export function talk(id: string, shop: () => void) {
 }
 
 export function activitiesMenu(shop: () => void) {
-  const dialog = panel('Island activities')
+  const dialog = panel(arabic ? 'أنشطة الجزيرة' : 'Island activities')
+  dialog.classList.add('island-menu', 'directory')
+  const tabs = document.createElement('div')
   const list = document.createElement('section')
-  dialog.append(list)
-  choice(list, arabic ? 'English' : 'العربية', toggleLanguage)
-  for (const [id] of current.people) {
-    choice(list, script(id).name, () => { dialog.close(); talk(id, shop) })
+  dialog.append(tabs, list)
+  const ids = [...new Set([...current.games, ...Object.keys(games)])]
+  function entry(name: string, action: () => void) {
+    choice(list, name, () => {
+      dialog.close()
+      action()
+    })
   }
-  choice(list, 'Shop', () => { dialog.close(); shop() })
-  const heading = document.createElement('h3')
-  heading.textContent = 'Arcade'
-  list.append(heading)
-  const grid = document.createElement('div')
-  list.append(grid)
-  for (const id of new Set([...current.games, ...Object.keys(games)])) {
-    choice(grid, games[id], () => { dialog.close(); play(id) })
+  function show(page: number) {
+    list.replaceChildren()
+    for (const [index, tab] of [...tabs.children].entries()) {
+      tab.setAttribute('aria-pressed', String(index === page))
+    }
+    if (page === 0) {
+      for (const [id] of current.people) entry(script(id).name, () => talk(id, shop))
+      entry(arabic ? 'المتجر' : 'Shop', shop)
+      entry(arabic ? 'English' : 'العربية', toggleLanguage)
+    } else {
+      for (const id of ids.slice((page - 1) * 10, page * 10)) entry(games[id], () => play(id))
+    }
   }
+  choice(tabs, arabic ? 'الجزيرة' : 'Island', () => show(0))
+  for (let i = 1; i <= Math.ceil(ids.length / 10); i++) {
+    choice(tabs, (arabic ? 'ألعاب ' : 'Arcade ') + i, () => show(i))
+  }
+  show(0)
 }
 
 export function people() {

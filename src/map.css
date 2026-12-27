@@ -47,51 +47,96 @@ dialog.island-map {
   height: 38px;
   padding: 0;
 }
-.island-map .destinations {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 2vw, 14px);
-  padding-bottom: 6px;
+.island-map button:hover { filter: brightness(1.1) }
+
+dialog.travel-map {
+  width: 365px;
+  height: 345px;
+  max-height: none;
+  max-width: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: auto;
+  overflow: hidden;
+  zoom: var(--shop-scale, 1);
+  color: #442c15;
+  font: 14px Arial, sans-serif;
 }
-.island-map .destinations i {
+.travel-map::backdrop { background: #12232240 }
+.travel-map.expanded { width: 500px }
+.travel-map .paper {
+  position: absolute;
+  width: 512px;
+  height: 345px;
+  background: url(/sheets/atlas-map.webp) -1536px -345px no-repeat;
+}
+.travel-map.expanded .paper { background-position: -1536px -1035px }
+.travel-map header {
+  position: absolute;
+  display: flex;
+  direction: ltr;
+  left: 25px;
+  top: 16px;
+  align-items: center;
+}
+.travel-map strong {
+  background: #56391f;
+  width: 62px;
+  margin-right: 120px;
+  color: white;
+  font: 13px/17px Arial, sans-serif;
+  text-transform: uppercase;
+}
+.travel-map header button { width: 25px; height: 26px }
+.travel-map header button:enabled:hover { background: #fff6ad45; border-radius: 50% }
+.travel-map .close { width: 23px }
+.travel-map section {
+  position: absolute;
+  top: 65px;
+  left: 33px;
+  width: 284px;
+  text-align: center;
+}
+.travel-map button { color: inherit; font-weight: bold }
+.travel-map .island {
+  display: block;
+  width: 242px;
+  height: 167px;
+  margin: 0 auto 22px;
+  background: url(/sheets/interface.png) -3px -609px no-repeat;
+}
+.travel-map .island.volcano {
+  width: 222px;
+  height: 160px;
+  margin-bottom: 29px;
+  background-position: -251px -609px;
+}
+.travel-map .island:hover { filter: brightness(1.15) }
+.travel-map [data-island] { padding: 6px }
+.travel-map [data-island]:hover { text-decoration: underline }
+.travel-map .tab { position: absolute; top: 113px; left: 331px; width: 30px; height: 74px }
+.travel-map.expanded .tab { left: 464px }
+.travel-map aside {
+  position: absolute;
+  left: 337px;
+  top: 59px;
+  width: 127px;
+  height: 211px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #dac890 transparent;
+  color: #fff6d4;
+}
+.travel-map aside button {
   display: block;
   width: 100%;
-  aspect-ratio: 16/9;
-  background: url(/sheets/map.webp) no-repeat;
-  background-size: 611.25% 826.666667%;
-  box-sizing: content-box;
-  margin-bottom: 5px;
-  border-bottom: 2px solid #4a2a20;
+  padding: 4px;
+  text-align: start;
+  font-size: 13px;
 }
-.island-map span {
-  position: absolute;
-  top: 5px;
-  left: 5px;
-  background: #08766d;
-  border: 2px solid white;
-  color: white;
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 10px;
-}
-.island-map button:hover { filter: brightness(1.1) }
-.island-map button:active { transform: translateY(2px); box-shadow: none }
-.island-map .islands {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 14px;
-  container-type: inline-size;
-}
-.islands button { flex: 1; background: #e4f4ec }
-.islands i {
-  display: block;
-  margin: 0 auto;
-  width: 43.56cqw;
-  height: 30.06cqw;
-  background: url(/sheets/interface.png) -0.54cqw -109.62cqw / 184.32cqw 140.22cqw;
-}
-.islands button:last-child i {
-  width: 39.96cqw;
-  height: 28.8cqw;
-  background-position: -45.18cqw -109.62cqw;
+.travel-map aside button:hover, .travel-map aside [aria-current] { color: white; background: #432d2073 }
+@media (prefers-reduced-motion: no-preference) {
+  .travel-map section, .travel-map aside { animation: reveal-map 330ms step-end }
+  @keyframes reveal-map { from { visibility: hidden } }
 }

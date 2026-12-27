@@ -1,4 +1,6 @@
 import { choice, panel } from './activities'
+import { icon } from './icons'
+import { arabic } from './language'
 import { games, run } from './arcade'
 import { items } from './items'
 import { account, sendCommand, setAccount, type Account } from './state'
@@ -43,50 +45,64 @@ function select(parent: HTMLElement, label: string, ids: string[], title: (id: s
   return list
 }
 
+function socialPanel(title: string) {
+  const dialog = panel(title)
+  dialog.classList.add('guide', 'social')
+  dialog.dir = arabic ? 'rtl' : 'ltr'
+  const page = document.createElement('article')
+  dialog.append(page)
+  return { dialog, page }
+}
+
 export function openSocial() {
   menu?.close()
-  const dialog = menu = panel(account?.name ?? 'Island account')
-  const notice = line(dialog, '')
+  const { dialog, page } = socialPanel(account?.name ?? 'Island account')
+  menu = dialog
+  const notice = line(page, '')
   notice.role = 'status'
   if (!account) {
-    choice(dialog, 'Sign in', () => location.assign('/login'))
-    choice(dialog, 'Register', () => location.assign('/register'))
+    choice(page, 'Sign in', () => location.assign('/login'))
+    choice(page, 'Register', () => location.assign('/register'))
     return
   }
-  const target = field(dialog, 'Player name', 24)
+  const target = field(page, 'Player name', 24)
   const player = () => target.value.toLowerCase().trim()
-  const online = document.createElement('section')
-  dialog.append(online)
-  choice(dialog, 'Refresh online players', () => sendCommand('players'))
+  const online = document.createElement('aside')
+  page.append(online)
+  choice(page, 'Refresh online players', () => sendCommand('players'))
   sendCommand('players')
-  for (const name of account.friends) choice(dialog, 'Friend · ' + name, () => target.value = name)
+  for (const name of account.friends) choice(page, 'Friend · ' + name, () => target.value = name)
   for (const name of account.requests) {
-    choice(dialog, 'Accept friend · ' + name, () => sendCommand('friend', {target: name}))
-    choice(dialog, 'Decline · ' + name, () => sendCommand('unfriend', {target: name}))
+    choice(page, 'Accept friend · ' + name, () => sendCommand('friend', {target: name}))
+    choice(page, 'Decline · ' + name, () => sendCommand('unfriend', {target: name}))
   }
-  for (const name of account.blocked) choice(dialog, 'Unblock ' + name, () => sendCommand('unblock', {target: name}))
-  const body = field(dialog, 'Message or report', 240)
+  for (const name of account.blocked) choice(page, 'Unblock ' + name, () => sendCommand('unblock', {target: name}))
+  const body = field(page, 'Message or report', 240)
   const actions = document.createElement('div')
-  dialog.append(actions)
+  page.append(actions)
   for (const [type, title] of Object.entries({
     friend: 'Add friend', unfriend: 'Remove friend', mail: 'Send mail', stock: 'Trade', block: 'Block', report: 'Report',
-  })) choice(actions, title, () => sendCommand(type, {target: player(), body: body.value}))
+  })) {
+    choice(actions, title, () => sendCommand(type, {target: player(), body: body.value}))
+    const image = icon(type === 'friend' ? 'friends' : type === 'stock' ? 'trade' : type)
+    if (image) actions.lastElementChild!.prepend(image)
+  }
   for (const game of ['war', 'backgammon']) {
     choice(actions, games[game], () => sendCommand('invite', {target: player(), game}))
   }
   for (const offer of account.offers) {
-    line(dialog, offer.sender + ' offers ' + itemName(offer.offered) + ' for ' + offer.recipient + '’s ' + itemName(offer.wanted))
-    if (offer.recipient === account.name) choice(dialog, 'Accept trade', () => sendCommand('accept', {id: offer.id}))
-    choice(dialog, 'Cancel trade', () => sendCommand('cancel', {id: offer.id}))
+    line(page, offer.sender + ' offers ' + itemName(offer.offered) + ' for ' + offer.recipient + '’s ' + itemName(offer.wanted))
+    if (offer.recipient === account.name) choice(page, 'Accept trade', () => sendCommand('accept', {id: offer.id}))
+    choice(page, 'Cancel trade', () => sendCommand('cancel', {id: offer.id}))
   }
   for (const mail of account.mail) {
-    line(dialog, mail.sender + ' · ' + mail.body).translate = false
-    choice(dialog, 'Delete mail', () => sendCommand('deleteMail', {id: mail.id}))
+    line(page, mail.sender + ' · ' + mail.body).translate = false
+    choice(page, 'Delete mail', () => sendCommand('deleteMail', {id: mail.id}))
   }
-  const game = select(dialog, 'Game', Object.keys(games), id => games[id])
-  choice(dialog, 'High scores', () => sendCommand('leaders', {game: game.value}))
-  choice(dialog, 'Change password', () => location.assign('/account'))
-  choice(dialog, 'Sign out', async () => {
+  const game = select(page, 'Game', Object.keys(games), id => games[id])
+  choice(page, 'High scores', () => sendCommand('leaders', {game: game.value}))
+  choice(page, 'Change password', () => location.assign('/account'))
+  choice(page, 'Sign out', async () => {
     try {
       const result = await fetch('/api/logout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'})
       if (result.ok) return location.replace('/login')
@@ -108,7 +124,10 @@ export function receiveSocial(data: Packet, refresh: () => void, message: (text:
         message(account ? 'Signed in as ' + account.name : 'Back in guest mode')
       } else if (menu?.open) {
         const fields = Array.from(menu.querySelectorAll('input'), input => input.value)
+        const scroll = menu.querySelector('article')!.scrollTop
         openSocial()
+        menu.classList.add('refreshed')
+        menu.querySelector('article')!.scrollTop = scroll
         menu.querySelectorAll('input').forEach((field, i) => field.value = fields[i] ?? '')
       } else if (account && previous && (account.mail[0]?.id !== previous.mail[0]?.id ||
         account.requests.length > previous.requests.length || account.offers.length > previous.offers.length)) {
@@ -122,7 +141,7 @@ export function receiveSocial(data: Packet, refresh: () => void, message: (text:
       return
     case 'players': {
       if (!menu?.open) return
-      const online = menu.querySelector('section')!
+      const online = menu.querySelector('aside')!
       online.replaceChildren()
       if (!data.players.length) line(online, 'No other players online')
       for (const name of data.players) choice(online, 'Online · ' + name, () => menu!.querySelector('input')!.value = name)
@@ -130,37 +149,38 @@ export function receiveSocial(data: Packet, refresh: () => void, message: (text:
     }
     case 'stock': {
       if (!menu?.open || !account) return
-      const dialog = panel('Trade with ' + data.target)
+      const { dialog, page } = socialPanel('Trade with ' + data.target)
       const give = account.owned.filter(id => !data.owned.includes(id))
       const take = data.owned.filter(id => !account!.owned.includes(id))
       if (!give.length || !take.length) {
-        line(dialog, 'Each player needs an item the other doesn’t own.')
+        line(page, 'Each player needs an item the other doesn’t own.')
         return
       }
-      line(dialog, 'Give')
-      const item = select(dialog, 'Give', give, itemName)
-      line(dialog, 'Receive')
-      const want = select(dialog, 'Receive', take, itemName)
-      choice(dialog, 'Offer trade', () => {
+      line(page, 'Give')
+      const item = select(page, 'Give', give, itemName)
+      line(page, 'Receive')
+      const want = select(page, 'Receive', take, itemName)
+      choice(page, 'Offer trade', () => {
         sendCommand('offer', {target: data.target, item: item.value, want: want.value})
         dialog.close()
       })
       return
     }
     case 'leaders': {
-      const dialog = panel(games[data.game])
-      if (!data.rows.length) line(dialog, 'No scores yet.')
-      for (const row of data.rows) line(dialog, row.name + ' · ' + row.score)
+      const { page } = socialPanel(games[data.game])
+      if (!data.rows.length) line(page, 'No scores yet.')
+      for (const row of data.rows) line(page, row.name + ' · ' + row.score)
       return
     }
     case 'invite': {
       invitation?.close()
-      const dialog = invitation = panel(data.from + ' · ' + games[data.game])
-      choice(dialog, 'Join', () => {
+      const { dialog, page } = socialPanel(data.from + ' · ' + games[data.game])
+      invitation = dialog
+      choice(page, 'Join', () => {
         sendCommand('join', {target: data.from})
         dialog.close('join')
       })
-      choice(dialog, 'Decline', () => dialog.close())
+      choice(page, 'Decline', () => dialog.close())
       dialog.addEventListener('close', () => {
         if (dialog.returnValue !== 'join') sendCommand('decline', {target: data.from})
       })

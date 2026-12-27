@@ -1,0 +1,70 @@
+/* gui paper roll, frames 5 through 25 at their original registration point */
+dialog.activity:is(.guide, .character, .island-menu) {
+  background: transparent;
+}
+.activity:is(.guide, .character, .island-menu)::before {
+  content: '';
+  position: absolute;
+  inset: -1% -4.4% -3.4% -4.4%;
+  z-index: -1;
+  pointer-events: none;
+  background: url(/sheets/panels.webp) 100% 0 / 2100% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .activity:is(.guide, .character, .island-menu):not(.refreshed)::before {
+    animation: unroll .55s steps(20);
+  }
+  .activity:is(.guide, .character, .island-menu):not(.refreshed) > :not(header) {
+    animation: reveal-panel .2s step-end;
+  }
+}
+@keyframes unroll { from { background-position-x: 0 } to { background-position-x: 100% } }
+@keyframes reveal-panel { from { opacity: 0 } to { opacity: 1 } }
+.activity.social > article {
+  position: absolute;
+  inset: 16% 9% 11%;
+  overflow: auto;
+  padding-inline: 1%;
+}
+.social article > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2%;
+}
+.activity.social :is(input, select), .guide textarea {
+  font: inherit;
+  color: inherit;
+  background: #f9f0c9;
+  border: 1px solid #685635;
+  padding: 6px;
+}
+.activity.social p { margin-block: 5px }
+.activity.social p:empty { display: none }
+.activity.guide article button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: min(3.2vw, 16px);
+  text-align: start;
+  background: transparent;
+  border: 0;
+  font-weight: bold;
+}
+.activity.guide article button:not(:has(span))::before {
+  content: '';
+  flex: 0 0 12px;
+  height: 11px;
+  background: url(/sheets/gui-0.png) -940px -24px;
+}
+.activity.guide article button:hover::before { background-position: -286px -594px }
+.activity.guide article button:hover, .activity.guide .resolution[aria-pressed=true] {
+  color: #963111;
+  text-decoration: underline;
+}
+.activity.guide section > .resolution::before {
+  flex-basis: 30px;
+  height: 29px;
+  background: url(/sheets/gui-0.png) -667px -297px no-repeat;
+}
+.activity.guide .resolution[data-quality="1"]::before { background-position: -521px -364px }
+.activity.guide .resolution[data-quality="2"]::before { background-position: -521px -399px }
