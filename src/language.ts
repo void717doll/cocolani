@@ -34,6 +34,7 @@ const labels: Record<string, string> = {
   Profile: 'الملف الشخصي', Inventory: 'الحقيبة', Home: 'المنزل', Map: 'الخريطة',
   Wave: 'تلويح', Activities: 'الأنشطة', Sound: 'الصوت', Travel: 'السفر', Help: 'المساعدة',
   'Sound on': 'الصوت مفعّل', 'Sound off': 'الصوت متوقف', Fullscreen: 'ملء الشاشة',
+  'Turn sound on': 'تشغيل الصوت', 'Mute sound': 'كتم الصوت',
   'Collect gem': 'اجمع الجوهرة', 'Quest journal': 'سجل المهام', Arcade: 'الألعاب',
   'Say something in this room': 'اكتب رسالة في هذه الغرفة', Say: 'إرسال',
   'Click to walk. Click a character to talk. Use the map to travel, the purse to shop, and the yellow star for games. Arrow keys scroll.':

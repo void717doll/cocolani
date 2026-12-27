@@ -493,8 +493,15 @@ function controls() {
     if (!path.length) { wave = 1; app.start() }
   })
   button('Activities', 816, 23, () => activitiesMenu(() => openCatalog(shopHere())))
-  const audio = button('Sound', 845, 23, () => audio.setAttribute('aria-pressed', String(toggleSound())))
-  audio.setAttribute('aria-pressed', String(sound))
+  const audio = button('Sound', 844, 23, () => {
+    toggleSound()
+    updateSound()
+  })
+  function updateSound() {
+    audio.setAttribute('aria-pressed', String(sound))
+    audio.title = t(sound ? 'Mute sound' : 'Turn sound on')
+  }
+  updateSound()
   button('Travel', 763, 23, map)
   button('Help', 788, 23, () => guide(0))
   button('Fullscreen', 874, 23, () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())

@@ -18,7 +18,11 @@ type Dialogue = {
 }
 const activities = data as unknown as Record<string, Activity>
 const scripts = conversations as unknown as Record<string, Dialogue>
+const soundKey = 'cocolani.sound'
 export let sound = false
+try {
+  sound = localStorage.getItem(soundKey) === 'on'
+} catch { /* muted by default */ }
 let tracks: HTMLAudioElement[] = []
 let current: Activity
 function playAudio() {
@@ -41,6 +45,9 @@ export function enterRoom(id: string) {
 
 export function toggleSound() {
   sound = !sound
+  try {
+    localStorage.setItem(soundKey, sound ? 'on' : 'off')
+  } catch { /* keep the session setting */ }
   playAudio()
   return sound
 }

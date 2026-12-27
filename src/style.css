@@ -62,3 +62,28 @@ nav .hud-link {
   font-size: 1.65cqw;
 }
 nav .hud-link:hover { background-color: #825536 }
+
+nav [data-action="Sound"] {
+  background: transparent;
+  outline: none;
+}
+nav [data-action="Sound"]:focus-visible { outline: 2px solid #ffdc61 }
+nav [data-action="Sound"]::before {
+  content: '';
+  width: 21px;
+  height: 25px;
+  zoom: var(--hud-scale);
+  background: url(/sheets/gui-0.png) -585px -456px;
+}
+nav [data-action="Sound"][aria-pressed=false]::before { background-position: -555px -468px }
+nav [data-action="Sound"]:hover::before { width: 23px; height: 26px; background-position: -428px -467px }
+nav [data-action="Sound"][aria-pressed=false]:hover::before { background-position: -397px -498px }
+nav [data-action="Sound"][aria-pressed=false]::after {
+  content: '';
+  position: absolute;
+  right: -3%;
+  bottom: 0;
+  width: 46%;
+  height: 48%;
+  background: url(/sheets/gui-0.png) 39.74% 66.01% / 4096% 2815.38% no-repeat;
+}
