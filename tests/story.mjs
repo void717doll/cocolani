@@ -79,3 +79,12 @@ test('switching profiles loads the matching journal', () => {
   assert.equal(storyAt('jungle_temple', 783, 411), undefined)
   setAccount(null)
 })
+
+test('the temple door remembers a completed puzzle', () => {
+  const room = 'jungle_temple_corridor3'
+  const start = []
+  assert.ok(interactStory(room, 733, 211, assert.fail, id => start.push(id)))
+  assert.deepEqual(start, ['yek_temple_puz'])
+  storyWin(start[0], text => assert.match(text, /door is open/))
+  assert.equal(storyAt(room, 733, 211), undefined)
+})

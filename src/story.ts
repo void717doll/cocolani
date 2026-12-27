@@ -55,6 +55,7 @@ const spots: Spot[] = [
   { room: 'volcano_tunnel1', x: 229, y: 265, flag: 'cart', label: 'repair the mine cart' },
   { room: 'volcano_mountain5', x: 459, y: 216, flag: 'summit', label: 'summit stone' },
   { room: 'jungle_temple', x: 783, y: 411, flag: 'lever', label: 'lever in the vase' },
+  { room: 'jungle_temple_corridor3', x: 733, y: 211, flag: 'templeDoor', label: 'temple door', game: 'yek_temple_puz' },
   { room: 'jungle_temple_corridor3', x: 415, y: 336, flag: 'drawbridge', label: 'repair the drawbridge', requires: 'lever', hint: 'search the vase in the jungle temple' },
 ]
 
@@ -100,6 +101,7 @@ function complete(spot: Spot, flags: Set<string>, message: (s: string) => void) 
     message(remaining(platforms, flags).length ? 'sacred rock placed' : 'all rocks placed. touch the centre stone.')
   } else if (spot.flag === 'cart') message('the mechanic fixed the mine cart!')
   else if (spot.flag === 'summit') message('the sacred stones are back in place. the summit is restored!')
+  else if (spot.flag === 'templeDoor') message('the temple door is open!')
   else if (spot.flag === 'drawbridge') message('the drawbridge is repaired. the explorer can cross!')
   else message(`found the ${spot.label}`)
 }

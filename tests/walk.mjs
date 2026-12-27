@@ -32,3 +32,43 @@ test('paths bend around walls, reject blocked clicks and preserve exit numbers',
   assert.ok(path.some(point => point.y >= 130))
   assert.deepEqual(path.at(-1), exit)
 })
+
+test('thin walls and diagonal corners cannot be skipped, even with fractional coordinates', () => {
+  const pixels = new Uint8Array(100 * 80)
+  for (let y = 0; y < 80; y++) pixels[y * 100 + 47] = 255
+  const nav = navigation(100, 80, pixels)
+  const from = { x: 8.2, y: 16.8 }
+  const to = { x: 94.9, y: 16.8 }
+  assert.deepEqual(nav.route(from, to), [])
+  pixels[57 * 100 + 47] = 0
+  const route = nav.route(from, to)
+  assert.deepEqual(route.at(-1), to)
+  assert.ok(route.some(point => Math.floor(point.y) === 57))
+  const corner = navigation(2, 2, Uint8Array.from([0, 255, 255, 0]))
+  assert.deepEqual(corner.route({x: .5, y: .5}, {x: 1.5, y: 1.5}), [])
+})
+
+test('a trigger on a wall is clickable without opening a path through the wall', () => {
+  const walls = new Uint8Array(300)
+  const pads = new Uint8Array(300)
+  for (let i = 15; i < 300; i += 30) walls[i] = 255
+  pads[15] = pads[14] = 2
+  const nav = navigation(30, 10, pads, walls)
+  const start = {x: 1, y: 5}
+  const door = {x: 15, y: 0}
+  assert.equal(nav.at(door), 2)
+  assert.ok(nav.blocked(door))
+  assert.equal(nav.route(start, door).at(-1).x, 14.5)
+  assert.deepEqual(nav.route(start, {x: 25, y: 0}), [])
+  assert.ok(nav.nearest({x: 25, y: 0}, start).x < 15)
+})
+
+test('furniture blocks the chair base while rugs remain walkable', async () => {
+  const { blockFurniture } = await import('../src/furniture.ts')
+  const floor = new Uint8Array(10000)
+  blockFurniture(floor, 100, [{ id: 'obj1038', x: 10, y: 20 }])
+  assert.ok(!floor.some(Boolean))
+  blockFurniture(floor, 100, [{ id: 'obj1008', x: 40, y: 20 }])
+  assert.equal(floor[49 * 100 + 40], 255)
+  assert.equal(floor[20 * 100 + 40], 0)
+})

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { items } from '../src/items.ts'
 
 function sheet(name) {
@@ -61,7 +61,10 @@ test('room textures, collision maps and exit destinations exist', () => {
     assert.deepEqual(thumbnails[id].frame, {
       x: 3 + i % 6 * 326, y: 3 + Math.floor(i / 6) * 186, w: 320, h: 180,
     })
-    assert.ok(existsSync('public/world/' + id + '.png'), id)
+    const mask = readFileSync('public/world/' + id + '.png')
+    assert.equal(mask[25], 2, id + ' needs separate rgb trigger and wall channels')
+    assert.equal(mask.readUInt32BE(16), frame.w, id)
+    assert.equal(mask.readUInt32BE(20), frame.h, id)
     for (const next of Object.values(room.exits)) assert.ok(rooms[next], next)
   }
 })

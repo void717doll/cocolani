@@ -1,10 +1,11 @@
+import { blockFurniture } from './furniture'
 import { speak } from './speech'
 import { character } from './character'
 import { logChat, panels, quality } from './panels'
 import { objectsIn } from './objects'
 import { showSymbols, showArtwork } from './artwork'
 import { icon, showIcons } from './icons'
-import { t } from './language'
+import { arabic, t } from './language'
 import { openSocial, receiveSocial } from './social'
 import { storySpots, storyAt, interactStory, storyLog } from './story'
 import { connectGuests } from './guests'
@@ -39,11 +40,16 @@ let player: Awaited<ReturnType<typeof createAvatar>>
 let decor: Spritesheet
 let guests: ReturnType<typeof connectGuests>
 let nav: ReturnType<typeof navigation>
+let gemPosition: Point
 let room = ''
 let loading = false
 let placing: Item | undefined
 let path: Point[] = []
 let destination = ''
+let trigger = 0
+let lives = 3
+let openWalls = () => {}
+let updateFurniture = () => {}
 let pickup = false
 let facing = 0
 let elapsed = 0
@@ -78,6 +84,7 @@ function camera(x: number, y: number) {
 }
 
 function drawDecor() {
+  if (room.startsWith('home_')) updateFurniture()
   for (const child of furniture.removeChildren()) child.destroy()
   if (room !== home()) return
   for (const piece of state.decor) {
@@ -110,14 +117,13 @@ function refresh() {
 function showGem() {
   gem.visible = !room.startsWith('home') && (collected.get(playerKey(room)) ?? 0) <= Date.now()
   if (gem.visible) {
-    const point = nav.nearest({ x: background.width / 2 + 120, y: 390 })
-    gem.position.set(point.x, point.y)
+    gem.position.set(gemPosition.x, gemPosition.y)
   }
   if (reveal) highlight()
   app.render()
 }
 
-async function readMask(url: string) {
+async function readMask(url: string, layer: number) {
   const image = new Image()
   image.src = url
   await image.decode()
@@ -127,8 +133,14 @@ async function readMask(url: string) {
   const context = canvas.getContext('2d')!
   context.drawImage(image, 0, 0)
   const bytes = context.getImageData(0, 0, image.width, image.height).data
-  const pixels = new Uint8Array(image.width * image.height)
-  for (let i = 0; i < pixels.length; i++) pixels[i] = bytes[4 * i]
+  const width = image.width
+  const pixels = new Uint8Array(width * image.height)
+  // red stores trigger ids, green the normal walls and blue the alternate collision layer.
+  const walls = new Uint8Array(pixels.length)
+  for (let i = 0; i < pixels.length; i++) {
+    pixels[i] = bytes[4 * i]
+    walls[i] = bytes[4 * i + layer]
+  }
   const pads = new Map<number, Point>()
   for (let i = 0; i < pixels.length; i++) {
     const value = pixels[i]
@@ -137,12 +149,33 @@ async function readMask(url: string) {
     }
   }
   exits = Array.from(pads.values())
-  return navigation(image.width, image.height, pixels)
+  const map = navigation(image.width, image.height, pixels, walls)
+  const floor = walls.slice()
+  let arrangement = ''
+  function updateFurniture() {
+    const pieces = room === home() ? state.decor : []
+    const key = JSON.stringify(pieces)
+    if (key === arrangement) return
+    arrangement = key
+    walls.set(floor)
+    blockFurniture(walls, width, pieces)
+    path = []
+    if (map.blocked(player.actor)) {
+      const point = map.nearest(player.actor)
+      player.actor.position.set(point.x, point.y)
+    }
+  }
+  function openWalls() {
+    for (let i = 0; i < pixels.length; i++) walls[i] = bytes[4 * i + 2]
+  }
+  return { map, updateFurniture, openWalls }
 }
 
 async function travel(id: string) {
   if (loading || !rooms[id]) return
   loading = true
+  trigger = 0
+  lives = 3
   cancel()
   path = []
   destination = ''
@@ -155,19 +188,23 @@ async function travel(id: string) {
   try {
     const [{back, front}, mask] = await Promise.all([
       loadRoomArt(id),
-      readMask(base + '.png'),
+      readMask(base + '.png', id === 'jungle1' && room === 'jungle_temple_corridor2' ? 2 : 1),
     ])
     const previous = room
     room = id
     enterRoom(id)
     objects = objectsIn(id)
     overlay.clearRect(0, 0, 925, 600)
-    nav = mask
+    nav = mask.map
+    updateFurniture = mask.updateFurniture
+    openWalls = mask.openWalls
     background.texture = back
     foreground.texture = front
     const [x, y, scroll] = rooms[id].entries[previous] ?? rooms[id].spawn
-    const spawn = nav.at({ x, y }) === 0 ? { x, y } : nav.nearest({ x, y })
+    const spawn = !nav.blocked({ x, y }) && nav.at({ x, y }) === 0 ? { x, y } : nav.nearest({ x, y })
     player.actor.position.set(spawn.x, spawn.y)
+    if (id.startsWith('home_')) updateFurniture()
+    else gemPosition = nav.nearest({ x: background.width / 2 + 120, y: 390 }, spawn)
     player.pose(0)
     camera(scroll ?? (id === market ? 470 : spawn.x - 450), spawn.y - 250)
     element('location').textContent = rooms[id].name
@@ -281,7 +318,7 @@ function move(event: PointerEvent) {
   hint.hidden = true
   highlight()
   if (placing) {
-    if (hit !== 0) return
+    if (hit !== 0 || nav.blocked(p)) return
     place(placing, p.x, p.y)
     cancel()
     refresh()
@@ -313,9 +350,12 @@ function move(event: PointerEvent) {
     object.activate({
       sound, play, travel, message, shop: () => openCatalog(shopHere()),
       sit(x, y) {
-        path = []
-        player.actor.position.set(x, y)
-        animate(0, 0)
+        trigger = 0
+        path = nav.route(player.actor, { x, y }, true)
+        pickup = false
+        destination = ''
+        wave = 0
+        app.start()
         app.render()
       },
     })
@@ -332,10 +372,48 @@ function move(event: PointerEvent) {
   if (!route.length) return
   wave = 0
   pickup = findGem
-  destination = rooms[room].exits[hit] ?? ''
+  destination = findGem ? '' : rooms[room].exits[hit] ?? ''
+  trigger = !findGem && !destination ? hit : 0
   path = route
   hint.hidden = true
   app.start()
+}
+
+function activatePad(id: number) {
+  if (room === 'jungle_temple' && id === 3) {
+    message(arabic ? 'هناك قوة غريبة تمنعني من دخول هذا الممر.' : 'Some strange force is holding me back from entering this passage. Maybe there is something I need to do first?')
+  }
+  if (room === 'noman_midbridge' && id === 3) play('war')
+  if (room === 'volcano_tunnel2') {
+    if (id === 4 && state.equipped.hat !== 'obj409') {
+      talk('volcano_tunnelguard', () => openCatalog(shopHere()))
+    } else if (id === 3 || id === 4) {
+      path = nav.route(player.actor, id === 3 ? { x: 447, y: 351 } : { x: 732, y: 248 })
+    }
+  }
+  if (room === 'jungle_temple_corridor3') {
+    if (id === 2) {
+      if (storyAt(room, 733, 211)) play('yek_temple_puz')
+      else travel('jungle_temple_corridor4')
+    }
+    if (id === 3 || id === 4) {
+      if (id === 4 && storyAt(room, 415, 336)) {
+        message(arabic ? 'أصلح الجسر أولاً.' : 'Repair the drawbridge first.')
+        return
+      }
+      const near = { x: 433, y: 380 }
+      const far = { x: 568, y: 312 }
+      path = id === 3 ? [far, near] : [near, far]
+    }
+  }
+  if (room === 'jungle_temple_corridor4' && (id === 4 || id === 5)) openWalls()
+  if (room === 'jungle_temple_corridor4' && id === 3) {
+    if (--lives === 0) travel('jungle2')
+    else {
+      player.actor.position.set(212, 157)
+      animate(0, 0)
+    }
+  }
 }
 
 function animate(row: number, frame: number) {
@@ -356,7 +434,12 @@ function update(dt: number) {
     facing = direction(actor, next)
     const step = walk(actor.x, actor.y, next.x, next.y, dt)
     actor.position.set(step.x, step.y)
-    if (step.arrived) path.shift()
+    if (room === 'jungle_temple_corridor4' && nav.at(actor) === 3) {
+      path = []
+      trigger = 3
+      destination = ''
+      pickup = false
+    } else if (step.arrived) path.shift()
     animate(facing, path.length ? 1 + Math.floor(elapsed * 21) % 10 : 0)
     const x = Math.min(actor.x - 130, Math.max(cameraX, actor.x - 770))
     camera(x, Math.min(actor.y - 110, Math.max(cameraY, actor.y - 430)))
@@ -372,6 +455,11 @@ function update(dt: number) {
       }
       showGem()
       refresh()
+    }
+    if (!path.length && trigger) {
+      const pad = trigger
+      trigger = 0
+      activatePad(pad)
     }
     if (!path.length && destination) travel(destination)
   }

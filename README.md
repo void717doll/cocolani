@@ -47,6 +47,6 @@ serve only dist/ at the site root for static guest play. accounts and multiplaye
 
 ## coverage
 
-public/sheets contains pixijs frames, map previews, interface icons, and game and panel artwork. public/world contains navigation masks. zero is walkable, 255 is blocked and other values identify exits.
+public/sheets contains pixijs frames, map previews, interface icons, and game and panel artwork. public/world contains navigation masks. red identifies doors and triggers. green stores walls (255) and walkable ground (0). blue holds the alternate jungle layer or the open temple walls. furniture uses the first orientation of each available collision shape.
 
 the local server implements replacements for the available client requests. historic accounts, external billing and live event services are unavailable. artwork galleries include first-frame exports. some panels, animation, quests, timing, scoring, collision and game rules differ from the original.

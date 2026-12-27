@@ -16,91 +16,139 @@ export function direction(from: Point, to: Point) {
   return Math.round(angle * 4 / Math.PI + 4) % 8
 }
 
-function distance(a: Point, b: Point) {
-  return Math.hypot(a.x - b.x, a.y - b.y)
-}
-
-// the exported mask stores an exit number on each pad and 255 on blocked pixels.
-export function navigation(width: number, height: number, pixels: Uint8Array) {
-  function at({ x, y }: Point) {
-    if (x < 0 || y < 0 || x >= width || y >= height) return 255
-    return pixels[Math.floor(y) * width + Math.floor(x)]
+// pad ids and solid pixels are independent. some doors extend behind a wall.
+export function navigation(width: number, height: number, pixels: Uint8Array, walls = pixels) {
+  function index({x, y}: Point) {
+    if (x < 0 || y < 0 || x >= width || y >= height) return -1
+    return Math.floor(y) * width + Math.floor(x)
   }
 
+  function at(point: Point) {
+    return pixels[index(point)] ?? 255
+  }
+
+  function blocked(point: Point) {
+    const i = index(point)
+    return i < 0 || walls[i] === 255
+  }
+
+  function centre(i: number) {
+    return { x: i % width + .5, y: Math.floor(i / width) + .5 }
+  }
+
+  // visit every pixel crossed by the segment, including both sides of a diagonal corner.
   function clear(a: Point, b: Point) {
-    const steps = Math.ceil(distance(a, b) / 3)
-    for (let i = 1; i <= steps; i++) {
-      const fraction = i / steps
-      if (at({ x: a.x + (b.x - a.x) * fraction, y: a.y + (b.y - a.y) * fraction }) === 255) return false
+    let i = index(a)
+    const end = index(b)
+    if (i < 0 || end < 0 || walls[i] === 255) return false
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const sx = Math.sign(dx)
+    const sy = Math.sign(dy) * width
+    const stepX = Math.abs(1 / dx)
+    const stepY = Math.abs(1 / dy)
+    let tx = dx ? (Math.floor(a.x) + Number(dx > 0) - a.x) / dx : Infinity
+    let ty = dy ? (Math.floor(a.y) + Number(dy > 0) - a.y) / dy : Infinity
+    while (i !== end) {
+      const horizontal = i % width !== end % width
+      const vertical = Math.floor(i / width) !== Math.floor(end / width)
+      if (horizontal && vertical && Math.abs(tx - ty) < 1e-9) {
+        if (walls[i + sx] === 255 || walls[i + sy] === 255) return false
+        i += sx + sy
+        tx += stepX
+        ty += stepY
+      } else if (horizontal && (!vertical || tx < ty)) {
+        i += sx
+        tx += stepX
+      } else {
+        i += sy
+        ty += stepY
+      }
+      if (walls[i] === 255) return false
     }
     return true
   }
 
-  const grid: Point[] = []
-  for (let y = 20; y < height; y += 40) {
-    for (let x = 20; x < width; x += 40) {
-      if (at({ x, y }) !== 255) grid.push({ x, y })
+  const queue = new Int32Array(width * height)
+  const parent = new Int32Array(queue.length)
+  function nearest(point: Point, from?: Point) {
+    if (from) {
+      const path = route(from, point, true)
+      return path.at(-1) ?? from
     }
-  }
-
-  function nearest(point: Point) {
-    let closest = point
     let best = Infinity
-    for (const node of grid) {
-      const d = distance(point, node)
+    let closest = point
+    for (let i = 0; i < pixels.length; i++) {
+      if (walls[i] === 255 || pixels[i]) continue
+      const d = (point.x - (i % width + .5)) ** 2 + (point.y - (Math.floor(i / width) + .5)) ** 2
       if (d < best) {
-        closest = node
         best = d
+        closest = centre(i)
       }
     }
     return closest
   }
 
-  function route(from: Point, to: Point) {
-    if (at(to) === 255) return []
-    if (clear(from, to)) return [to]
-    const open = new Set([from])
-    const costs = new Map([[from, 0]])
-    const previous = new Map<Point, Point>()
-    let approach = from
-    while (open.size) {
-      let current = from
-      let best = Infinity
-      for (const node of open) {
-        const score = costs.get(node)! + distance(node, to)
-        if (score < best) {
-          current = node
-          best = score
+  function route(from: Point, to: Point, approach = false) {
+    const start = index(from)
+    const target = index(to)
+    if (blocked(from) || target < 0) return []
+    const pad = at(to) !== 0 && at(to) !== 255
+    if (blocked(to) && !pad && !approach) return []
+    if (clear(from, to) && !(approach && pad)) return [to]
+
+    // use the actual floor instead of a coarse grid that drops narrow passages.
+    parent.fill(-1)
+    parent[start] = start
+    queue[0] = start
+    let tail = 1
+    let closest = start
+    let best = Infinity
+    let padDistance = Infinity
+    let padIndex = -1
+    function visit(next: number, previous: number) {
+      if (parent[next] !== -1 || walls[next] === 255) return
+      parent[next] = previous
+      queue[tail++] = next
+    }
+    for (let head = 0; head < tail; head++) {
+      const i = queue[head]
+      const x = i % width
+      const y = Math.floor(i / width)
+      if (!approach || !pixels[i]) {
+        const d = (x + .5 - to.x) ** 2 + (y + .5 - to.y) ** 2
+        if (d < best) {
+          best = d
+          closest = i
+        }
+        if (i === target) {
+          closest = i
+          break
+        }
+        if (pad && pixels[i] === pixels[target] && d < padDistance) {
+          padDistance = d
+          padIndex = i
         }
       }
-      open.delete(current)
-      if (distance(current, to) < distance(approach, to)) approach = current
-      if (clear(current, to)) {
-        const path = [to]
-        while (current !== from) {
-          const parent = previous.get(current)!
-          if (!clear(parent, path[0])) path.unshift(current)
-          current = parent
-        }
-        return path
-      }
-      for (const node of grid) {
-        const d = distance(node, current)
-        if (d > (current === from ? 100 : 57)) continue
-        const cost = costs.get(current)! + d
-        if (cost >= (costs.get(node) ?? Infinity) || !clear(current, node)) continue
-        previous.set(node, current)
-        costs.set(node, cost)
-        open.add(node)
-      }
+      if (x > 0) visit(i - 1, i)
+      if (x + 1 < width) visit(i + 1, i)
+      if (y > 0) visit(i - width, i)
+      if (y + 1 < height) visit(i + width, i)
     }
-    // some door pads are behind the collision boundary. approach from the walkable side.
-    if (at(to) && distance(approach, to) <= 120) {
-      const path = [approach]
-      while (previous.get(path[0]) && previous.get(path[0]) !== from) path.unshift(previous.get(path[0])!)
-      return path
+    if (closest !== target && !approach) {
+      if (padIndex !== -1) closest = padIndex
+      else if (!pad || best > 120 ** 2) return []
     }
-    return []
+    const path = [closest === target ? to : centre(closest)]
+    // collapse straight runs before checking sight lines around bends.
+    let i = closest
+    while (i !== start) {
+      const delta = parent[i] - i
+      const corner = i
+      do { i = parent[i] } while (i !== start && parent[i] - i === delta)
+      if (!clear(i === start ? from : centre(i), path[0])) path.unshift(centre(corner))
+    }
+    return path
   }
-  return { at, route, nearest }
+  return { at, route, nearest, blocked }
 }
