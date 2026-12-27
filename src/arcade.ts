@@ -23,16 +23,18 @@ export function createGame(id: string, api: Arcade) {
 }
 
 type Frames = Record<string, {frame: {x: number, y: number, w: number, h: number}}>
-async function loadArt() {
+async function loadArt(name: string) {
   const image = new Image()
-  image.src = '/sheets/arcade.png'
-  const [data] = await Promise.all([fetch('/sheets/arcade.json').then(res => res.json()), image.decode()])
+  image.src = '/sheets/' + name + '.png'
+  const [data] = await Promise.all([fetch('/sheets/' + name + '.json').then(res => res.json()), image.decode()])
   return { image, frames: data.frames as Frames }
 }
 
-let artwork: ReturnType<typeof loadArt> | undefined
+const artwork: Record<string, ReturnType<typeof loadArt>> = {}
 
 export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['peer']) {
+  dialog.dataset.game = id
+  dialog.querySelector('header button')?.setAttribute('aria-label', 'Close')
   const canvas = document.createElement('canvas')
   canvas.width = 640
   canvas.height = 420
@@ -58,10 +60,11 @@ export async function run(dialog: HTMLDialogElement, id: string, peer?: Arcade['
     if (!game) pending.push(input)
     else if (!ended) game.receive?.(...input)
   })
-  artwork ??= loadArt()
-  const art = await artwork.catch(() => null)
+  const sheet = id === 'war' ? 'battle' : 'arcade'
+  artwork[sheet] ??= loadArt(sheet)
+  const art = await artwork[sheet].catch(() => null)
   if (!art) {
-    artwork = undefined
+    delete artwork[sheet]
     status.textContent = 'Could not load the game artwork. Close and try again.'
     return
   }

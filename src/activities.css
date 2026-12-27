@@ -24,7 +24,27 @@
 }
 .activity button:hover { background: #ffda87 }
 .activity header button { width: 32px; padding: 4px; color: white; background: #9b3521 }
-.activity.player { width: min(96vw, 112dvh, 920px); max-height: 97dvh; padding: 4px 10px 10px }
+.activity.player {
+  width: min(96vw, 126dvh, 925px);
+  max-height: 98dvh;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #fff7ca;
+}
+.activity.player::backdrop { background: #081914e8 }
+.activity.player header { height: 30px; font: bold 15px Arial, sans-serif }
+.activity.player canvas { border-radius: 0; outline: none }
+.activity.player footer button {
+  color: #fff9d5;
+  background: transparent url(/sheets/buttons.png) 0 0 / 100% 300%;
+  border: 0;
+  font-weight: bold;
+  min-width: 95px;
+}
+.activity.player footer button:hover { background-position: 0 50% }
+.activity.player footer button:active { background-position: 0 100% }
 .activity canvas {
   display: block;
   width: 100%;

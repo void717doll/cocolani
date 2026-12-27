@@ -19,12 +19,14 @@ test('every room activity has local resources in both languages', () => {
 
 test('native games draw, receive input and use available sprites', async () => {
   const { games, createGame } = await import('../src/arcade.ts')
-  const { frames } = JSON.parse(readFileSync('public/sheets/arcade.json'))
+  const arcade = JSON.parse(readFileSync('public/sheets/arcade.json'))
+  const battle = JSON.parse(readFileSync('public/sheets/battle.json'))
   assert.equal(Object.keys(games).length, 21)
   for (const room of Object.values(activities)) {
     for (const game of room.games) assert.ok(games[game])
   }
   for (const id of Object.keys(games)) {
+    const { frames } = id === 'war' ? battle : arcade
     const api = {
       ctx: new Proxy({}, { get: (obj, key) => obj[key] ?? (() => {}) }),
       keys: new Set(),
