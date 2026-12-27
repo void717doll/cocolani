@@ -95,3 +95,8 @@ test('interface sheets contain every packed control frame', () => {
   for (let i = 0; i < 8; i++) count += Object.keys(sheet('gui-' + i)).length
   assert.equal(count, 657)
 })
+
+test('login and registration art includes both join signs', () => {
+  const frames = sheet('signin')
+  assert.deepEqual(Object.keys(frames), ['signin', 'register', 'register-ar', 'paper', 'masks'])
+})

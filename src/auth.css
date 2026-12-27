@@ -1,61 +1,148 @@
 body { margin: 0; background: #112e26; font: 16px Arial, sans-serif; color: #fff4d6 }
 body > main[hidden] { display: none }
 .welcome {
-  min-height: 100dvh;
-  background: #112e26 url(/sheets/legacy-0.webp) 99.28762% 0.20964% / 221.4054% 338.5% no-repeat;
+  position: fixed;
+  inset: 0;
   display: grid;
+  grid-template: 100% / 100%;
   place-items: center;
-  position: relative;
   overflow: hidden;
 }
-@media (max-aspect-ratio: 925/600) {
-  .welcome { background-size: 341.333dvh 338.5dvh; background-position: calc(50vw - 262.91667dvh) -.5dvh }
-}
-@media (min-aspect-ratio: 925/600) {
-  .welcome { background-size: 221.4054vw 219.5676vw; background-position: -120.54054vw calc(50vh - 32.75676vw) }
-}
-.welcome form {
+.gate {
+  width: 925px;
+  height: 600px;
   position: relative;
-  display: grid;
-  gap: 9px;
-  margin: 12px auto;
-  width: min(76vw, 300px);
-  padding: 18px 22px;
-  border: 4px solid #492c19;
-  border-radius: 20px;
-  box-shadow: 0 5px #492c19;
-  background: #fff4d6;
-  color: #492c19;
+  background: url(/sheets/legacy-0.webp) -1115px -3px / 2048px 2031px no-repeat;
+  transform: scale(var(--gate-scale, 1));
+  overflow: hidden;
 }
-.welcome h1 { text-align: center; font: bold 30px Georgia, serif; margin: 0 0 4px }
-.welcome input {
-  box-sizing: border-box;
-  margin-top: 4px;
-  padding: 9px;
-  border: 2px solid #976541;
-  border-radius: 8px;
-  width: 100%;
-  font: inherit;
-}
-.welcome button, .welcome a {
-  font: bold 16px Arial, sans-serif;
-  color: #075c55;
+.gate button, .gate a {
+  color: #fff4ce;
+  font: bold 15px Arial, sans-serif;
+  text-decoration: none;
   cursor: pointer;
-  border: none;
-  background: transparent;
+  border: 0;
+  background: none;
+  text-shadow: 1px 2px 1px #30170f;
+  padding: 0;
   text-align: center;
 }
-.welcome button[type=submit] {
-  background: #08695b;
-  color: white;
-  border: 2px solid #17473a;
-  border-radius: 12px;
-  padding: 10px;
+.gate button:hover, .gate a:hover { color: #ffdf56; filter: brightness(1.2) }
+.signin::before {
+  content: '';
+  position: absolute;
+  left: 330px;
+  top: -96px;
+  width: 268px;
+  height: 642px;
+  background: url(/sheets/signin.png) -3px -3px;
+  pointer-events: none;
 }
-.welcome output { color: #9b3521 }
-.welcome output:empty { display: none }
-
-@media (min-height: 540px) {
-  .welcome form { margin-top: 36dvh }
-  .welcome h1 { display: none }
+.signin { width: 100%; height: 100% }
+.signin h1 { display: none }
+.signin label {
+  position: absolute;
+  top: 374px;
+  left: 386px;
+  width: 165px;
+  text-align: center;
+  color: white;
+  font: bold 11px/16px Arial, sans-serif;
+  text-transform: uppercase;
+  text-shadow: 0 1px 1px #155380;
+}
+.signin label + label { top: 412px }
+.signin input {
+  display: block;
+  width: 158px;
+  height: 21px;
+  box-sizing: border-box;
+  border: 0;
+  margin: auto;
+  background: transparent;
+  color: #133244;
+  font: bold 14px Arial, sans-serif;
+  text-align: center;
+}
+.signin button[type=submit], .signin .guest, .signin .resume {
+  position: absolute;
+  top: 474px;
+  left: 408px;
+  width: 112px;
+  line-height: 29px;
+  text-transform: uppercase;
+}
+.signin .guest, .signin .resume { top: 510px; left: 387px; width: 153px; font-size: 12px }
+.signin .join {
+  position: absolute;
+  left: 729px;
+  top: 479px;
+  width: 150px;
+  height: 149px;
+  background: url(/sheets/signin.png) -280px -3px;
+  font-size: 0;
+  transform: scale(.76);
+  transform-origin: top left;
+}
+.signin[dir=rtl] .join { background-position: -440px -3px }
+.gate button[type=button] {
+  position: absolute;
+  top: 18px;
+  right: 25px;
+  font-size: 18px;
+  color: #ffdf86;
+}
+.signin output {
+  position: absolute;
+  top: 551px;
+  left: 298px;
+  width: 330px;
+  text-align: center;
+  color: #ffedab;
+  font: bold 14px/18px Arial, sans-serif;
+  text-shadow: 1px 1px 2px black;
+}
+.enrol {
+  position: absolute;
+  inset: 60px auto auto 46px;
+  width: 832px;
+  height: 481px;
+  color: #482916;
+  text-align: center;
+  background: url(/sheets/signin.png) -280px -166px;
+}
+.enrol::before {
+  content: '';
+  position: absolute;
+  top: 52px;
+  left: 64px;
+  width: 704px;
+  height: 382px;
+  background: url(/sheets/signin.png) -3px -660px;
+  pointer-events: none;
+}
+.enrol h1 { color: #ffefb8; font: bold 21px/45px Georgia, serif; margin: 0 0 32px; text-shadow: 1px 2px #372619 }
+.enrol label, .enrol small, .enrol output { display: block; width: 310px; margin: 7px auto; font-weight: bold }
+.enrol input { display: block; width: 100%; box-sizing: border-box; background: #fff5cb; border: 2px solid #735330; border-radius: 6px; font: inherit; padding: 5px }
+.enrol output { color: #80200d; font-size: 13px }
+.enrol button[type=submit], .enrol a {
+  display: inline-block;
+  padding: 7px 16px;
+  margin: 4px;
+  border: 2px solid #412512;
+  border-radius: 10px;
+  background: #603921;
+}
+.enrol button[type=submit] { background: #31532f }
+@media (max-aspect-ratio: 4/5) {
+  .signin label { font-size: 14px }
+  .signin input { font-size: 16px }
+  .signin button[type=button] { top: 320px; right: 425px }
+}
+.signin .resume { white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+@media (max-aspect-ratio: 4/5) {
+  .enrol::before { display: none }
+  .enrol button[type=button] { right: 240px; top: 20px; font-size: 15px }
+  .enrol h1 { font-size: 17px }
+  .signin .join { left: 605px; top: 453px }
 }

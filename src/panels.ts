@@ -1,3 +1,4 @@
+import { icon } from './icons'
 import { panel, choice, play } from './activities'
 import { games } from './games'
 import { arabic, t } from './language'
@@ -74,15 +75,24 @@ function line(container: HTMLElement, text: string) {
 export function panels(message: (text: string) => void, say: (text: string) => void, initial = 0) {
   const dialog = panel(label('island guide', 'دليل الجزيرة'))
   dialog.dir = arabic ? 'rtl' : 'ltr'
+  dialog.classList.add('guide')
   const menu = document.createElement('div')
+  const tabs = ['Help', 'Quick chat', 'Chat history', 'Coins', 'Scores', 'Quality', 'Feedback']
   const page = document.createElement('section')
   dialog.append(menu, page)
 
   function tab(title: string, render: () => void) {
+    const image = icon(tabs[menu.childElementCount])
     choice(menu, title, () => {
+      for (const tab of menu.children) tab.setAttribute('aria-pressed', String(tab === button))
+      dialog.querySelector('header')!.firstChild!.textContent = title
       page.replaceChildren()
       render()
     })
+    const button = menu.lastElementChild!
+    button.setAttribute('aria-label', title)
+    button.setAttribute('title', title)
+    if (image) button.replaceChildren(image)
   }
 
   function help() {

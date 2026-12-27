@@ -46,3 +46,95 @@
 }
 .activity > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px }
 .activity p { overflow-wrap: anywhere }
+
+.activity:is(.guide,.character,.island-menu) {
+  width: min(96vw, 510px);
+  height: min(92vw, 489px);
+  max-height: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent url(/sheets/gui-3.png) 96.129% 30.85% / 597.085% 622.188% no-repeat;
+  overflow: visible;
+  font-weight: bold;
+}
+.activity:is(.guide,.character,.island-menu) header {
+  position: absolute;
+  inset: 1% 6% auto;
+  height: 9%;
+  color: #fff3bf;
+  text-shadow: 1px 2px #271509;
+  font-size: clamp(14px, 4vw, 20px);
+}
+.activity:is(.guide,.character,.island-menu) header button {
+  border-radius: 50%;
+  border: 2px solid #361d0f;
+  background: #97351d;
+}
+.guide > div {
+  position: absolute;
+  inset: 15% 9% auto;
+  display: flex;
+  justify-content: space-between;
+}
+.guide > div button {
+  width: 13%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.guide > div button[aria-pressed=true], .guide > div button:hover {
+  background: #ffed97;
+  outline: 2px solid #744924;
+  border-radius: 50%;
+}
+.guide section, .island-menu section {
+  position: absolute;
+  inset: 30% 10% 11%;
+  overflow: auto;
+}
+.guide details, .guide summary { padding: 5px; cursor: pointer }
+.guide section > button, .island-menu section > button, .character > button {
+  background: #fff2bd;
+  border: 2px solid #714728;
+  box-shadow: 0 2px #613b22;
+  border-radius: 12px;
+  font-weight: bold;
+}
+.island-menu section {
+  inset-block-start: 17%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.island-menu section button { display: flex; align-items: center; gap: 7px; text-align: start }
+.character section { display: flex; gap: 2%; margin: 18% 9% 4%; height: 36% }
+.character section button {
+  width: 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  padding: 0 0 3%;
+  gap: 9%;
+  border: 0;
+  color: #371d0f;
+  font-weight: bold;
+  font-size: min(3vw, 14px);
+  background: transparent url(/sheets/symbols-10.webp) 99.847% 44.214% / 2300% 1277.5% no-repeat;
+}
+.character section button[aria-pressed=true] { outline: 3px solid #ffe874; box-shadow: 0 0 0 5px #694826 }
+.character i { display: block; height: 63%; background-repeat: no-repeat }
+#look-1M i { aspect-ratio: 50/90; background-image: url(/sheets/avatar.png); background-size: 1536% 858.89%; background-position: .418% .44% }
+#look-1F i { aspect-ratio: 54/83; background-image: url(/sheets/characters.png); background-size: 2592.59% 1363.86%; background-position: .223% .286% }
+#look-2M i { aspect-ratio: 52/88; background-image: url(/sheets/characters.png); background-size: 2692.31% 1286.36%; background-position: 8.976% 35.92% }
+#look-2F i { aspect-ratio: 51/82; background-image: url(/sheets/characters.png); background-size: 2745.1% 1380.49%; background-position: 13.195% 73.143% }
+.character > button { width: 70%; margin: 2% auto; padding: 1.6%; font-size: min(3.5vw, 16px) }
+.character > button:first-of-type { background: #375c35; color: #fff7c6 }
+.activity:is(.guide,.character,.island-menu) section button:hover, .character > button:hover { filter: brightness(1.12) }
+@media (max-height: 520px) and (orientation: landscape) {
+  .activity:is(.guide,.character,.island-menu) { zoom: .65 }
+}

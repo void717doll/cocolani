@@ -1,6 +1,7 @@
 import type { Item } from './items'
 
 export type GameState = {
+  onboarded?: boolean
   look: string
   coins: number
   owned: string[]
@@ -15,6 +16,7 @@ function load(): GameState {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (!saved) return game
+    game.onboarded = saved.onboarded === true
     if (['1M', '1F', '2M', '2F'].includes(saved.look)) game.look = saved.look
     if (Number.isSafeInteger(saved.coins) && saved.coins >= 0) game.coins = saved.coins
     if (Array.isArray(saved.owned)) {
@@ -88,6 +90,7 @@ export function collect(amount: number) {
 
 export function changeLook(look: string) {
   state.look = look
+  state.onboarded = true
   if (account) sendCommand('look', {look})
   save()
 }
@@ -117,6 +120,6 @@ export function playerKey(base: string) {
 
 export function setAccount(profile: Account | null) {
   account = profile
-  const { look, coins, owned, equipped, decor } = profile ?? load()
-  Object.assign(state, { look, coins, owned, equipped, decor })
+  const { look, coins, owned, equipped, decor, onboarded } = profile ?? load()
+  Object.assign(state, { look, coins, owned, equipped, decor, onboarded })
 }

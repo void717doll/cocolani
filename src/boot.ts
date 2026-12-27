@@ -23,15 +23,24 @@ function auth(page: string, name: string | null) {
   const register = page === '/register'
   const change = page === '/account'
   const title = change ? text('Change password', 'تغيير كلمة المرور') :
-    register ? text('Register', 'إنشاء حساب') : text('Sign in', 'تسجيل الدخول')
+    register ? text('Register', 'إنشاء حساب') : text('Login', 'دخول')
   document.title = title + ' · Cocolani Island'
   const scene = document.createElement('section')
   scene.className = 'welcome'
+  const stage = document.createElement('div')
+  stage.className = 'gate'
+  function fitGate() {
+    const width = innerWidth / innerHeight < .8 ? (register || change ? 460 : 550) : 925
+    stage.style.setProperty('--gate-scale', String(Math.min(innerWidth / width, innerHeight / 600)))
+  }
+  fitGate()
+  window.addEventListener('resize', fitGate)
   const form = document.createElement('form')
+  form.className = register || change ? 'enrol' : 'signin'
   form.dir = arabic ? 'rtl' : 'ltr'
   form.innerHTML = `
-    <h1>${text('Cocolani Island', 'جزيرة كوكولاني')}</h1>
-    <label>${text('Player name', 'اسم اللاعب')}
+    <h1>${title}</h1>
+    <label>${text('Username', 'اسم اللاعب')}
       <input name="name" autocomplete="username" dir="ltr" required maxlength="20" minlength="3" pattern="[A-Za-z][A-Za-z0-9_]{2,19}">
     </label>
     <label>${text('Password', 'كلمة المرور')}
@@ -46,10 +55,26 @@ function auth(page: string, name: string | null) {
       `<a href="${register ? '/login' : '/register'}">${register ? text('Sign in','تسجيل الدخول') : text('Register','إنشاء حساب')}</a>
       <a href="/guest">${text('Play as guest','اللعب كضيف')}</a>`}
     <button type="button" lang="${arabic ? 'en' : 'ar'}">${arabic ? 'English' : 'العربية'}</button>`
-  scene.append(form)
+  stage.append(form)
+  scene.append(stage)
   document.body.replaceChildren(scene)
+  if (form.className === 'signin') {
+    const registerLink = form.querySelector('a')!
+    registerLink.className = 'join'
+    registerLink.setAttribute('aria-label', text('Register', 'إنشاء حساب'))
+    const guest = form.querySelector<HTMLAnchorElement>('[href="/guest"]')!
+    guest.className = 'guest'
+  }
   const username = form.querySelector('input')!
-  if (name) {
+  if (name && !change && !register) {
+    const resume = document.createElement('a')
+    resume.href = '/game'
+    resume.textContent = text('Continue as ', 'تابع باسم ') + name
+    resume.className = 'resume'
+    form.prepend(resume)
+    form.querySelector('[href="/guest"]')?.remove()
+  }
+  if (name && change) {
     username.value = name
     username.readOnly = true
   }
@@ -83,8 +108,14 @@ async function boot() {
     if (!local) throw Error()
     name = await request('session')
   } catch {
-    if (!route || route === '/guest') return import('./main')
-    document.body.textContent = text('Start the local server to use accounts.', 'شغّل الخادم المحلي لاستخدام الحسابات.')
+    if (route === '/guest' || location.search === '?guest') return import('./main')
+    auth('/login', null)
+    const form = document.querySelector('form')!
+    form.querySelectorAll('input, button[type=submit]').forEach(el => el.setAttribute('disabled', ''))
+    form.querySelector('output')!.value = text('Sign in and registration need the local game server. Guest play is available here.', 'يتطلب الدخول والتسجيل خادم اللعبة المحلي. يمكنك اللعب كضيف هنا.')
+    form.querySelector('[href="/register"]')?.remove()
+    const guest = form.querySelector<HTMLAnchorElement>('[href="/guest"]')!
+    guest.href = '/?guest'
     return
   }
   if (route === '/admin') {
@@ -92,9 +123,9 @@ async function boot() {
     return showAdmin()
   }
   if (name && route === '/account') return auth(route, name)
-  if (name && route !== '/game') return location.replace('/game')
-  if (!name && (route === '/login' || route === '/register')) return auth(route, null)
-  if (!name && route !== '/guest') return location.replace('/login')
+  if (route === '/login' || route === '/register') return auth(route, name)
+  if (name && route === '/guest') return location.replace('/game')
+  if (route !== (name ? '/game' : '/guest')) return location.replace('/login')
   await import('./main')
 }
 

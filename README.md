@@ -13,6 +13,7 @@ npm run dev
 
 open the local address printed by vite. use /register to make a local account, /login to sign in, /account to change the password, /game to play or /guest to play without signing in. choose a new password for this server. sessions last seven days. opening the same account in a second tab disconnects the first.
 
+- choose a character on first entry. start on tutorial island or go to the village. use menu to change characters and login to return to the gate.
 - use the portrait to choose a character, read the quest journal or browse the artwork. the star opens all games and the language switch.
 - click to walk. use the arrow keys to scroll. press h or tap the round control beside the room name to highlight objects. tap a character to talk and use the map to travel.
 - on tutorial island, collect the paddle, plank, leaf and vine, then tap the raft.

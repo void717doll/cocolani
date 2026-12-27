@@ -1,3 +1,4 @@
+import { character } from './character'
 import { logChat, panels, quality } from './panels'
 import { objectsIn } from './objects'
 import { showSymbols, showArtwork } from './artwork'
@@ -12,7 +13,7 @@ import './style.css'
 import { Application, Assets, Container, Sprite, type Spritesheet } from 'pixi.js'
 import { createAvatar } from './avatar'
 import { items, type Item } from './items'
-import { account, playerKey, collect, place, state, changeLook } from './state'
+import { account, playerKey, collect, place, state } from './state'
 import { loadRoomArt, rooms, showMap } from './map'
 import { catalog } from './catalog'
 import { gather, progress } from './quest'
@@ -401,6 +402,32 @@ function controls() {
     show.setAttribute('aria-pressed', String(reveal))
     highlight()
   })
+  const menu = button('Menu', 83, 19, () => {
+    const dialog = panel(t('Menu'))
+    dialog.classList.add('island-menu')
+    const links = document.createElement('section')
+    dialog.append(links)
+    function entry(name: string, sprite: string, action: () => void) {
+      choice(links, t(name), () => { dialog.close(); action() })
+      const image = icon(sprite)
+      if (image) links.lastElementChild!.prepend(image)
+    }
+    entry('Choose your character', 'Profile', () => character(false, refresh))
+    entry('Inventory', 'Inventory', () => openCatalog(null))
+    entry('Map', 'Map', map)
+    entry('Shop', 'Shop', () => openCatalog(shopHere()))
+    entry('Players & mail', 'Players', openSocial)
+    entry('Activities', 'Battle', () => activitiesMenu(() => openCatalog(shopHere())))
+    entry('Rewards', 'Rewards', () => guide(3))
+    entry('Help', 'Help', () => guide(0))
+    entry('Tutorial Island', 'Travel', () => travel('tutorial_island'))
+    entry('Login', 'Logout', () => location.assign('/login'))
+  })
+  menu.className = 'hud-link'
+  menu.textContent = t('Menu')
+  const login = button('Login', 189, 19, () => location.assign('/login'))
+  login.className = 'hud-link'
+  login.textContent = t('Login')
   button('Profile', 300, 42, () => {
     const dialog = document.createElement('dialog')
     dialog.className = 'activity'
@@ -427,16 +454,10 @@ function controls() {
     choice(dialog, 'Island artwork', () => { dialog.close(); showArtwork() })
     choice(dialog, 'Game and panel symbols', () => { dialog.close(); showSymbols() })
     choice(dialog, 'Interface icons', () => { dialog.close(); showIcons() })
-    for (const [look, label] of Object.entries({ '1M': 'Yeknom 1', '1F': 'Yeknom 2', '2M': 'Huhu 1', '2F': 'Huhu 2' })) {
-      const choice = document.createElement('button')
-      choice.textContent = label + (look === state.look ? ' ✓' : '')
-      choice.onclick = () => {
-        changeLook(look)
-        refresh()
-        dialog.close()
-      }
-      dialog.append(choice)
-    }
+    choice(dialog, 'Choose your character', () => {
+      dialog.close()
+      character(false, refresh)
+    })
     document.body.append(dialog)
     dialog.onclose = () => dialog.remove()
     dialog.showModal()
@@ -488,12 +509,22 @@ async function start() {
   gem.anchor.set(.5)
   gem.scale.set(.72)
   app.stage.addChild(scene, new Sprite(ui.textures.hud))
+  let ready = false
+  function showGame() {
+    if (ready || (location.pathname.startsWith('/game') && !account)) return
+    ready = true
+    document.querySelector('main')!.hidden = false
+    if (!state.onboarded) character(true, tutorial => {
+      refresh()
+      if (tutorial) travel('tutorial_island')
+    })
+  }
   guests = connectGuests(player.actor, () => app.render(), data => receiveSocial(data, () => {
     if (room) {
       objects = objectsIn(room)
       refresh()
       showGem()
-      if (account) document.querySelector('main')!.hidden = false
+      showGame()
     }
   }, message))
   scene.addChild(background, furniture, gem, guests.layer, player.actor, foreground)
@@ -501,6 +532,6 @@ async function start() {
   app.ticker.add(ticker => update(ticker.deltaMS / 1000))
   await travel(market)
   controls()
-  if (account || !location.pathname.startsWith('/game')) document.querySelector('main')!.hidden = false
+  showGame()
 }
 start()

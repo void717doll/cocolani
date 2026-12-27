@@ -30,6 +30,7 @@ const labels: Record<string, string> = {
   'Chat history': 'سجل الدردشة', 'Quick chat': 'دردشة سريعة', 'Highlight objects': 'إظهار العناصر التفاعلية',
   'Island artwork': 'رسومات الجزيرة', 'Interface icons': 'أيقونات الواجهة', 'Game and panel symbols': 'صور الألعاب واللوحات',
   'island interface sprites': 'صور واجهة الجزيرة', 'search by name or frame': 'البحث بالاسم أو الإطار',
+  Menu: 'القائمة', Login: 'تسجيل الدخول', 'Choose your character': 'اختر شخصيتك',
   Profile: 'الملف الشخصي', Inventory: 'الحقيبة', Home: 'المنزل', Map: 'الخريطة',
   Wave: 'تلويح', Activities: 'الأنشطة', Sound: 'الصوت', Travel: 'السفر', Help: 'المساعدة',
   'Sound on': 'الصوت مفعّل', 'Sound off': 'الصوت متوقف', Fullscreen: 'ملء الشاشة',

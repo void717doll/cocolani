@@ -18,6 +18,7 @@ export const playerName = /^[a-z][a-z0-9_]{2,19}$/
 const inventory = new Map(items.map(item => [item.id, item]))
 
 type Profile = GameState & {
+  onboarded?: boolean
   scores: Record<string, number>
   blocked: string[]
   friends: string[]
@@ -173,6 +174,7 @@ export function openAccounts(path = process.env.COCOLANI_DB || join(homedir(), '
       } else if (data.type === 'look') {
         if (!['1M','1F','2M','2F'].includes(String(data.look))) throw Error('Invalid character.')
         p.look = String(data.look)
+        p.onboarded = true
       } else if (data.type === 'gem') {
         const now = Date.now()
         if (!room || room.startsWith('home') || now - (p.lastGem[room] ?? 0) < 25000) throw Error('Wait for the next gem.')

@@ -123,3 +123,14 @@ test('scores retain personal bests per game and reward only wins', async t => {
   assert.equal(summary('mara').coins, 525)
   assert.equal(summary('luna').coins, 500)
 })
+
+test('character onboarding persists only after a valid selection', async t => {
+  const { summary, update, login } = await players(t, 'mara')
+  assert.ok(!summary('mara').onboarded)
+  assert.throws(() => update('mara', {type: 'look', look: 'invalid'}))
+  assert.ok(!summary('mara').onboarded)
+  update('mara', {type: 'look', look: '2F'})
+  await login('mara', password, false)
+  assert.equal(summary('mara').onboarded, true)
+  assert.equal(summary('mara').look, '2F')
+})
