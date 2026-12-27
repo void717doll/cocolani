@@ -19,6 +19,28 @@ async function request(action: string, data?: Record<string, string>) {
   return result.name as string | null
 }
 
+async function submitPlayer(register: boolean, username: string, password: string, output: HTMLOutputElement) {
+  async function post(path: string, fields: Record<string, string>) {
+    const response = await fetch('/php/req/' + path + '.php', {
+      method: 'POST', body: new URLSearchParams(fields), cache: 'no-store',
+    })
+    return response.text()
+  }
+  if (!register) {
+    const body = await post('plogin', {usr: username, pass: password})
+    const xml = new DOMParser().parseFromString(body, 'application/xml')
+    if (!xml.querySelector('data > acct > usr > nm')) throw Error('Unable to sign in.')
+    return
+  }
+  output.value = text('Please wait... checking username.', 'يُرجى الانتظار.. يتم مراجعة الاسم المستعار')
+  const check = new URLSearchParams(await post('checkusername', {username}))
+  if (check.get('result') !== 'true') throw Error(check.get('error') || 'Problem submitting your registration')
+  const result = new URLSearchParams(await post('register', {username, password}))
+  if (result.get('response') !== 'true') {
+    throw Error(result.get('error') || result.get('errorhide') || 'Problem submitting your registration')
+  }
+}
+
 function auth(page: string, name: string | null) {
   const register = page === '/register'
   const change = page === '/account'
@@ -41,14 +63,14 @@ function auth(page: string, name: string | null) {
   form.innerHTML = `
     <h1>${title}</h1>
     <label>${text('Username', 'اسم اللاعب')}
-      <input name="name" autocomplete="username" dir="ltr" required maxlength="20" minlength="3" pattern="[A-Za-z][A-Za-z0-9_]{2,19}">
+      <input name="name" autocomplete="username" dir="ltr" required maxlength="24" minlength="3">
     </label>
     <label>${text('Password', 'كلمة المرور')}
       <input name="password" type="password" required autocomplete="${register ? 'new' : 'current'}-password" minlength="8" maxlength="128">
     </label>
     ${change ? `<label>${text('New password','كلمة المرور الجديدة')}<input name="newPassword" type="password" required autocomplete="new-password" minlength="8" maxlength="128"></label>` : ''}
     ${register || change ? `<label>${text('Confirm password','تأكيد كلمة المرور')}<input name="confirm" type="password" required autocomplete="new-password"></label>` : ''}
-    ${register ? `<small>${text('Start with a letter. Use 3–20 English letters, numbers or underscores. Choose a new password of at least 8 characters.', 'ابدأ بحرف واستخدم من ٣ إلى ٢٠ حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية. اختر كلمة مرور جديدة من ٨ أحرف على الأقل.')}</small>` : ''}
+    ${register ? `<small>${text('Use 3–24 English or Arabic letters, numbers or underscores. Choose a new password of at least 8 characters.', 'استخدم من ٣ إلى ٢٤ حرفًا عربيًا أو إنجليزيًا أو رقمًا أو شرطة سفلية. اختر كلمة مرور جديدة من ٨ أحرف على الأقل.')}</small>` : ''}
     <output role="alert"></output>
     <button type="submit">${title}</button>
     ${change ? `<a href="/game">${text('Back to game','العودة إلى اللعبة')}</a>` :
@@ -85,7 +107,7 @@ function auth(page: string, name: string | null) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>
     if ((change || register) && data.confirm !== (data.newPassword ?? data.password)) {
-      output.value = text('Passwords do not match.', 'كلمتا المرور غير متطابقتين.')
+      output.value = text('The passwords are not the same.', 'كلمتا المرور غير متطابقتين.')
       return
     }
     delete data.confirm
@@ -93,7 +115,8 @@ function auth(page: string, name: string | null) {
     submit.disabled = true
     output.value = ''
     try {
-      await request(change ? 'password' : register ? 'register' : 'login', data)
+      if (change) await request('password', data)
+      else await submitPlayer(register, data.name, data.password, output)
       location.replace('/game')
     } catch (error) {
       output.value = error instanceof Error ? t(error.message) : text('Try again.', 'حاول مرة أخرى.')

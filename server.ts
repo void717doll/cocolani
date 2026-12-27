@@ -1,7 +1,7 @@
 import { moderate } from './moderation.ts'
 import { randomInt } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
-import { openAccounts, sessionSeconds } from './accounts.ts'
+import { nameError, openAccounts, sessionSeconds } from './accounts.ts'
 import { games } from './src/games.ts'
 import type { PreviewServer, ViteDevServer } from 'vite'
 import { WebSocket, WebSocketServer } from 'ws'
@@ -123,13 +123,19 @@ export function island(server: ViteDevServer | PreviewServer) {
   let reset = 0
   let pending = 0
   server.middlewares.use(async (req, res, next) => {
-    if (!req.url?.startsWith('/api/')) return next()
-    const action = req.url.slice(5)
-    res.setHeader('Content-Type', 'application/json')
+    const legacy = req.url?.match(/^\/php\/req\/(username|checkusername|plogin|register)\.php$/)?.[1]
+    if (!legacy && !req.url?.startsWith('/api/')) return next()
+    const action = legacy === 'plogin' ? 'login' : legacy ?? req.url!.slice(5)
+    const xml = legacy === 'plogin' || legacy === 'username'
+    res.setHeader('Content-Type', legacy ? (xml ? 'application/xml; charset=utf-8' :
+      'application/x-www-form-urlencoded; charset=utf-8') : 'application/json')
     res.setHeader('Cache-Control', 'no-store')
     function error(status: number, message: string) {
       res.statusCode = status
-      res.end(JSON.stringify({ error: message }))
+      if (legacy === 'plogin') res.end('<data><acct><err></err></acct></data>')
+      else if (legacy === 'username') res.end('<error>' + message + '</error>')
+      else if (legacy) res.end(new URLSearchParams({error: message}).toString())
+      else res.end(JSON.stringify({ error: message }))
     }
     if (!local(req, req.method === 'GET')) return error(403, 'Local requests only.')
     const token = cookie(req)
@@ -152,13 +158,14 @@ export function island(server: ViteDevServer | PreviewServer) {
         return
       }
     }
-    if (!['register', 'login', 'logout', 'password', 'admin'].includes(action)) return error(404, 'Unknown endpoint.')
+    if (!legacy && !['register', 'login', 'logout', 'password', 'admin'].includes(action)) return error(404, 'Unknown endpoint.')
     if (req.method !== 'POST') return error(405, 'Use POST.')
     let replacement = ''
     if (action === 'logout') {
       accounts.logout(token)
     } else {
-      if (req.headers['content-type']?.split(';')[0] !== 'application/json') return error(415, 'Use JSON.')
+      const expected = legacy ? 'application/x-www-form-urlencoded' : 'application/json'
+      if (req.headers['content-type']?.split(';')[0] !== expected) return error(415, 'Invalid content type.')
       let bytes = 0
       const chunks: Buffer[] = []
       try {
@@ -172,7 +179,14 @@ export function island(server: ViteDevServer | PreviewServer) {
       }
       let data
       try {
-        data = JSON.parse(Buffer.concat(chunks).toString())
+        const body = Buffer.concat(chunks).toString()
+        if (legacy) {
+          const fields = new URLSearchParams(body)
+          data = {
+            name: fields.get(legacy === 'username' ? 'u' : legacy === 'plogin' ? 'usr' : 'username'),
+            password: fields.get(legacy === 'plogin' ? 'pass' : 'password'),
+          }
+        } else data = JSON.parse(body)
         if (!data || typeof data !== 'object') return error(400, 'Invalid request.')
       } catch {
         return error(400, 'Invalid JSON.')
@@ -206,10 +220,22 @@ export function island(server: ViteDevServer | PreviewServer) {
           replacement = await accounts.changePassword(token, data.password, data.newPassword)
         } else {
           const name = typeof data.name === 'string' ? data.name.trim().toLowerCase() : ''
+          if (legacy && action !== 'login') {
+            const invalid = nameError(name)
+            if (invalid) return error(400, invalid)
+            if (action !== 'register') {
+              if (accounts.db.prepare('SELECT 1 FROM players WHERE name=?').get(name)) {
+                return error(409, 'Username already exists. Please choose another username.')
+              }
+              res.end(xml ? '<success>true</success>' : 'result=true')
+              return
+            }
+          }
           replacement = await accounts.signIn(name, data.password, action === 'register', token)
         }
       } catch (e) {
         if (!(e instanceof Error) || 'code' in e) return error(500, 'Sign-in unavailable.')
+        if (legacy && e.message === 'Name already in use.') return error(409, 'Username already exists. Please choose another username.')
         return error(action === 'register' ? 400 : 401, e.message)
       } finally {
         pending--
@@ -217,7 +243,14 @@ export function island(server: ViteDevServer | PreviewServer) {
     }
     checkSessions()
     res.setHeader('Set-Cookie', `cocolani=${replacement}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${replacement ? sessionSeconds : 0}`)
-    res.end(JSON.stringify({ name: accounts.session(replacement) }))
+    const name = accounts.session(replacement)
+    if (legacy === 'register') res.end('response=true&reg=0')
+    else if (legacy === 'plogin' && name) {
+      const { look } = accounts.read(name)
+      // names are validated before insertion. this port stores one character per account.
+      res.end('<data><acct><usr><nm>' + name + '</nm><cl></cl><ms></ms><s>' + look[1] +
+        '</s><tb>' + look[0] + '</tb></usr></acct></data>')
+    } else res.end(JSON.stringify({ name }))
   })
 
   http.on('upgrade', (req, socket, head) => {

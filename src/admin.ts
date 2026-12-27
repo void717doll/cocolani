@@ -49,7 +49,7 @@ export function showAdmin() {
           <option value="grant">grant coins</option><option value="revoke">revoke coins</option>
           <option value="resolve">resolve report</option>
         </select></label>
-        <label><span>player name</span><input name="target" required autocomplete="off" maxlength="20"></label>
+        <label><span>player name</span><input name="target" required autocomplete="off" maxlength="24"></label>
         <label hidden>coins<input name="amount" type="number" min="1" step="1" disabled required></label>
         <label>reason<input name="reason" required maxlength="240"></label>
         <button>apply</button>

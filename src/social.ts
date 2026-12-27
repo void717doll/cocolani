@@ -53,7 +53,7 @@ export function openSocial() {
     choice(dialog, 'Register', () => location.assign('/register'))
     return
   }
-  const target = field(dialog, 'Player name', 20)
+  const target = field(dialog, 'Player name', 24)
   const player = () => target.value.toLowerCase().trim()
   const online = document.createElement('section')
   dialog.append(online)

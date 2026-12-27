@@ -14,7 +14,15 @@ function digest(token: string) {
 }
 
 const derive = promisify(scrypt)
-export const playerName = /^[a-z][a-z0-9_]{2,19}$/
+export const playerName = /^[a-z0-9_\p{Script=Arabic}]{3,24}$/u
+
+export function nameError(name: string) {
+  if (!name) return 'Missing data'
+  if (name.includes('@')) return 'No email address is permitted as a username.'
+  if (name.length < 3) return 'Username is too short. Minimum of 3 is required.'
+  if (name.length > 24) return 'Username is too long. Maximum of 24 is required.'
+  if (!playerName.test(name)) return 'Invalid characters in username. Please use only standard characters, no spaces are permitted'
+}
 const inventory = new Map(items.map(item => [item.id, item]))
 
 type Profile = GameState & {
@@ -94,7 +102,7 @@ export function openAccounts(path = process.env.COCOLANI_DB || join(homedir(), '
 
   async function login(name: string, password: string, create: boolean) {
     if (typeof name !== 'string' || !playerName.test(name) || typeof password !== 'string' ||
-        password.length < 8 || password.length > 128) throw Error('Use a name of 3–20 letters, digits or underscores and a password of 8–128 characters.')
+        password.length < 8 || password.length > 128) throw Error('Use a name of 3–24 letters, digits or underscores and a password of 8–128 characters.')
     const row = db.prepare('SELECT salt, verifier, suspended FROM players WHERE name=?').get(name)
     const salt = row ? String(row.salt) : randomBytes(16).toString('hex')
     const verifier = await derive(password, salt, 64) as Buffer

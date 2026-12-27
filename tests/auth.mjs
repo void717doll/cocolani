@@ -58,6 +58,21 @@ test('local sessions persist, rotate and disconnect invalidated sockets', { time
   }
 
   await start()
+  async function form(path, fields) {
+    const response = await fetch(origin + '/php/req/' + path + '.php', {
+      method: 'POST', headers: {origin}, body: new URLSearchParams(fields),
+    })
+    return response.text()
+  }
+  const username = 'جزيرة'
+  assert.equal(await form('username', {u: username}), '<success>true</success>')
+  assert.equal(await form('checkusername', {username}), 'result=true')
+  assert.equal(await form('register', {username, password: 'test-password'}), 'response=true&reg=0')
+  const taken = new URLSearchParams(await form('checkusername', {username}))
+  assert.match(taken.get('error'), /already exists/)
+  assert.match(await form('plogin', {usr: username, pass: 'test-password'}), /<nm>جزيرة<\/nm>.*<tb>1<\/tb>/)
+  assert.equal(await form('plogin', {usr: username, pass: 'incorrect'}), '<data><acct><err></err></acct></data>')
+  assert.match(await form('username', {u: '<tag>'}), /^<error>Invalid characters/)
   const credentials = { name: 'mara', password: 'test-password' }
   assert.equal((await request('register', '', credentials, 'http://localhost:1234')).status, 403)
   assert.equal((await request('session')).name, null)
