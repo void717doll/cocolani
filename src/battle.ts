@@ -1,6 +1,7 @@
+import { gameRandom } from './arcadeTypes.ts'
 import type { Arcade, Game } from './arcadeTypes'
 
-export function battle({ ctx, image, end }: Arcade): Game {
+export function battle({ ctx, image, end, peer }: Arcade): Game {
   const fighters = [
     { x: 75, y: 260, hp: 100, icon: 'avatar1M' },
     { x: 562, y: 279, hp: 100, icon: 'avatar2F' },
@@ -11,6 +12,12 @@ export function battle({ ctx, image, end }: Arcade): Game {
     { name: 'Coconut', icon: 'obj711', damage: 50, radius: 29, gravity: 360 },
     { name: 'Disc', icon: 'obj2003', damage: 32, radius: 40, gravity: 270 },
   ]
+  const random = gameRandom(peer)
+  const seat = peer?.seat ?? 0
+  let elapsed = 0
+  let finished = false
+  let pending: {x:number,y:number,weapon:number} | undefined
+  let remoteWeapon = 0
   let weapon = 0
   let side = 0
   let aiming = false
@@ -29,8 +36,8 @@ export function battle({ ctx, image, end }: Arcade): Game {
     }
   }
   function aim(x: number, y: number) {
-    if (!aiming) return
-    vx = Math.min(520, Math.max(50, (x - origin().x) * 1.35))
+    const direction = side ? -1 : 1
+    vx = direction * Math.min(520, Math.max(50, direction * (x - origin().x) * 1.35))
     vy = Math.max(-430, Math.min(0, (y - origin().y) * 1.85))
   }
   function launch() {
@@ -52,8 +59,14 @@ export function battle({ ctx, image, end }: Arcade): Game {
       if (waiting <= 0) {
         hit = undefined
         side = 1 - side
-        wind = Math.round(Math.random() * 50 - 25)
-        if (side) counter()
+        wind = Math.round(random() * 50 - 25)
+        if (!peer && side) counter()
+        if (peer && pending && side !== seat) {
+          weapon = pending.weapon
+          aim(pending.x,pending.y)
+          pending = undefined
+          launch()
+        }
       }
     }
     if (!flying) return
@@ -67,7 +80,10 @@ export function battle({ ctx, image, end }: Arcade): Game {
     hit = point
     const { radius, damage } = weapons[weapon]
     if (d < radius) target.hp = Math.max(0, target.hp - damage)
-    if (!target.hp) end(100 - fighters[1].hp + fighters[0].hp, side === 0)
+    if (!target.hp) {
+      finished = true
+      end(100 - fighters[1-seat].hp + fighters[seat].hp, side === seat)
+    }
     waiting = .9
   }
   function text(value: string, x: number, y: number) {
@@ -77,23 +93,50 @@ export function battle({ ctx, image, end }: Arcade): Game {
     ctx.fillText(value, x, y)
   }
   return {
-    help: 'Drag up and right to aim, release to throw. Choose a weapon below.',
+    help: (peer ? (seat ? 'you are huhu. ' : 'you are yeknom. ') : '') + 'drag up toward your opponent and release to throw. choose a weapon below.',
     down(x,y) {
-      if (side || flying || waiting > 0) return
+      if (finished || side !== seat || flying || waiting > 0) return
       if (y > 360) weapon = Math.min(3, Math.max(0, Math.floor(x / 160)))
       else { aiming = true; aim(x,y) }
     },
-    move: aim,
+    move(x,y) {
+      if (aiming) aim(x,y)
+    },
     up(x,y) {
-      if (aiming) { aim(x,y); launch() }
+      if (!aiming) return
+      x = Math.round(Math.max(0,Math.min(640,x)))
+      y = Math.round(Math.max(0,Math.min(420,y)))
+      aim(x,y)
+      launch()
+      peer?.send(weapon*160+80,390,false)
+      peer?.send(x,y,true)
+    },
+    receive(x,y,up) {
+      if (!peer || finished || pending) return
+      // a faster peer can finish our throw before its animation finishes here
+      const busy = flying || waiting>0
+      if ((side === seat) !== busy) return
+      if (!up) {
+        if (y>360) remoteWeapon=Math.min(3,Math.max(0,Math.floor(x/160)))
+      } else if (busy) {
+        pending={x,y,weapon:remoteWeapon}
+      } else {
+        weapon=remoteWeapon
+        aim(x,y)
+        launch()
+      }
     },
     draw(dt) {
-      tick(dt)
+      elapsed+=dt
+      while(elapsed>=1/120 && !finished){
+        tick(1/120)
+        elapsed-=1/120
+      }
       ctx.fillStyle = '#265967'
       ctx.fillRect(0, 0, 640, 360)
       ctx.fillStyle = '#377f88'
       ctx.fillRect(0, 348, 640, 12)
-      text((side ? 'Huhu' : 'Yeknom') + '   ·   Wind ' + wind, 320, 25)
+      text((peer && side===seat ? 'Your turn · ' : '') + (side ? 'Huhu' : 'Yeknom') + '   ·   Wind ' + wind, 320, 25)
       fighters.forEach((fighter, i) => {
         ctx.fillStyle = '#50342b'
         ctx.fillRect(i ? 492 : 0, fighter.y+30, 148, 80)

@@ -41,7 +41,7 @@ function glue(api: Arcade): Game {
         poured.splice(Math.floor((x - 170) / 50), 1)
       } else if (y >= 280 && y <= 398 && Math.abs(x - 320) <= 108 && poured.length === 6) {
         const correct = poured.filter((v, i) => v === recipe[i]).length
-        if (correct === 6) return api.end(600, true)
+        if (correct === 6) return api.end(correct, true)
         message = `${correct} in the right spot · try again`
         poured.length = 0
       }
@@ -166,47 +166,123 @@ function puzzle(api: Arcade): Game {
 function hookGame(api: Arcade, fish: boolean): Game {
   const c = api.ctx
   const { box, text, oval } = brushes(c)
-  const targets = Array.from({ length: 21 }, (_, i) => {
-    const row = Math.floor(i / 7)
-    const junk = i % 5 === 1
-    const r = 14 + Math.floor(Math.random() * 12)
-    return {
-      x: 320 + (i % 7 - 3) * (61 + row * 13),
-      y: 177 + row * 96 + Math.random() * 16,
-      r, value: junk ? (fish ? -100 : 5) : (r - 10) * 30,
-      speed: fish ? (row % 2 ? 1 : -1) * (20 + row * 9) : 0,
-      color: junk ? '#838992' : colors[i % 6], junk,
+  let score = 0, level = 1, progress = 0, goal = 0, time = 0
+  let phase = 0, angle = 0, length = 25, shock = 0
+  let state: 'swing' | 'cast' | 'return' | 'clear' = 'swing'
+
+  function createTargets() {
+    const count = fish ? 10 : 3 + 2 * level
+    const total = count + (fish ? level : level + 1)
+    let budget = 1000 * (level + 1)
+    const targets = Array.from({ length: total }, (_, i) => {
+      const junk = i >= count
+      if (fish) {
+        const scale = 0.5 + Math.random() * 0.5
+        return {
+          x: 40 + Math.random() * 560, y: 160 + i % 5 * 52 + Math.random() * 20,
+          r: scale * 26, value: Math.round(20 * scale), reel: 100 / scale,
+          speed: (i % 2 ? 1 : -1) * (12 + Math.random() * 24) * (1 + level / 2) / scale,
+          color: junk ? '#8960be' : colors[i % 6], junk,
+        }
+      }
+      const remaining = count - i - 1
+      const min = Math.max(10, budget - remaining * 1000)
+      const max = Math.min(1000, budget - remaining * 10)
+      const value = junk ? 1 + Math.floor(Math.random() * 10) : min + Math.floor(Math.random() * (max - min + 1))
+      budget -= value
+      const weight = junk ? (value - 1) / 9 : (value - 10) / 990
+      return {
+        x: 0, y: 0, value, r: 12 + 16 * weight, reel: 200 - 180 * weight,
+        speed: 0, color: junk ? '#838992' : colors[i % 6], junk,
+      }
+    })
+    if (!fish) {
+      const columns = Math.ceil(Math.sqrt(total * 1.6))
+      const rows = Math.ceil(total / columns)
+      for (let i = total - 1; i >= 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[targets[i], targets[j]] = [targets[j], targets[i]]
+        const t = targets[i]
+        t.y = 174 + Math.floor(i / columns) * 190 / Math.max(1, rows - 1) + Math.random() * 16
+        const spread = Math.min(275, (t.y - 51) * 1.5)
+        t.x = 320 + spread * (2 * (i % columns) / (columns - 1) - 1)
+      }
     }
-  })
+    return targets
+  }
+
+  let targets: ReturnType<typeof createTargets>
   let caught: typeof targets[number] | undefined
-  let score = 0, time = 60, phase = 0, angle = 0, length = 25
-  let state: 'swing' | 'cast' | 'return' = 'swing'
+  function startLevel() {
+    goal = fish ? (level === 1 ? 1 : level + 2) : level * 1000
+    time = fish ? 45 : 30 + 8 * (level - 1)
+    targets = createTargets()
+    caught = undefined
+    phase = angle = progress = shock = 0
+    length = fish ? 25 : 20
+    state = 'swing'
+  }
+  startLevel()
   return {
-    help: fish ? 'tap to cast. catch colorful fish for 1,000 points. gray fish cost 100.' :
-      'tap to launch the claw. collect 1,000 points in crystals. gray stones slow you down.',
-    down() {
-      if (state === 'swing') state = 'cast'
+    help: fish ? 'tap to cast. catch the required fish before time runs out. electric eels stun the hook.' :
+      'tap to launch the claw. reach the crystal target before time runs out. stones slow you down.',
+    down(x, y) {
+      if (state === 'clear') {
+        if (y < 230 || y > 282) return
+        if (x >= 128 && x <= 308) api.end(score, true)
+        if (x >= 332 && x <= 512) {
+          level++
+          startLevel()
+        }
+      } else if (state === 'swing') state = 'cast'
     },
     draw(dt) {
+      if (state === 'clear') {
+        box(0, 0, 640, 420, ink)
+        text(`level ${level} complete`, 320, 130, 30)
+        text(`${score} points` + (fish ? ' · includes 150 bonus' : ''), 320, 181)
+        box(128, 230, 180, 52, colors[1])
+        box(332, 230, 180, 52, colors[2])
+        text('finish', 218, 256, 19, ink)
+        text('next level', 422, 256, 19, ink)
+        return
+      }
       time -= dt
       if (state === 'swing') {
         phase += dt * 2 * Math.PI / 3
         angle = Math.sin(phase) * Math.PI / 3
       } else if (state === 'cast') {
         length += dt * (fish ? 300 : 500)
+      } else if (shock > 0) {
+        shock -= dt
+        if (shock <= 0) caught = undefined
       } else {
-        length -= dt * (caught ? 310 - caught.r * 8 : 500)
-        if (length <= 25) {
+        length -= dt * (caught?.reel ?? (fish ? 700 : 500))
+        const rest = fish ? 25 : 20
+        if (length <= rest) {
           if (caught) {
-            targets.splice(targets.indexOf(caught), 1)
-            score = Math.max(0, score + caught.value)
+            score += caught.value
+            progress += fish ? 1 : caught.value
+            if (fish) {
+              caught.x = caught.speed > 0 ? -39 : 679
+              caught.y = 160 + Math.random() * 220
+            } else targets.splice(targets.indexOf(caught), 1)
             caught = undefined
           }
-          length = 25
+          length = rest
           state = 'swing'
         }
       }
-      if (score >= 1000 || time <= 0) return api.end(score, score >= 1000)
+      if (time <= 0 || !targets.length) {
+        if (progress < goal) {
+          box(0, 0, 640, 420, ink)
+          text(`level ${level} · time up`, 320, 183, 28)
+          text(`${progress} / ${goal} ${fish ? 'fish' : 'crystals'}`, 320, 230)
+          return api.end(score, false)
+        }
+        if (fish) score += 150
+        state = 'clear'
+      }
       const hx = 320 + Math.sin(angle) * length
       const hy = 51 + Math.cos(angle) * length
       box(0, 0, 640, 420, fish ? '#08506c' : '#302742')
@@ -214,9 +290,10 @@ function hookGame(api: Arcade, fish: boolean): Game {
         oval(i * 57 % 640, 50 + i * 127 % 360, 1 + i % 4, '#ffffff20')
       }
       box(0, 0, 640, 51, ink)
-      text(`${score} / 1000`, 100, 26)
-      text(`${Math.ceil(time)} s`, 560, 26)
-      if (caught) text(`${caught.value}`, 320, 26, 20, colors[1])
+      text(`level ${level} · ${score} pts`, 105, 26)
+      text(`${Math.max(0, Math.ceil(time))} s`, 560, 26)
+      text(shock > 0 ? `stunned ${shock.toFixed(1)} s` : `${progress} / ${goal} ${fish ? 'fish' : 'crystals'}`,
+        320, 26, 18, progress >= goal ? colors[2] : colors[1])
       for (const t of targets) {
         if (t === caught) {
           t.x = hx
@@ -227,13 +304,20 @@ function hookGame(api: Arcade, fish: boolean): Game {
           if (t.x < -40) t.x = 679
           if (state === 'cast' && Math.hypot(t.x - hx, t.y - hy) < t.r + 8) {
             caught = t
+            if (fish && t.junk) shock = 3.5
             state = 'return'
           }
         }
         c.save()
         c.translate(t.x, t.y)
         c.scale(t.speed < 0 ? -t.r : t.r, t.r)
-        if (fish) {
+        if (fish && t.junk) {
+          for (let i = 7; i >= 0; i--) {
+            oval(0.55 - i * 0.36, 0.3 * Math.sin(time * 6 + i), 0.56 - i * 0.045, shock > 0 && caught === t ? colors[1] : t.color)
+          }
+          oval(0.67, 0.3 * Math.sin(time * 6), 0.18, colors[0])
+          text('ϟ', 0, -0.8, 1, colors[1])
+        } else if (fish) {
           c.fillStyle = t.color
           c.beginPath()
           c.moveTo(-1.55, -0.64)
@@ -278,38 +362,51 @@ function marble(api: Arcade): Game {
     y: 223 + 158 * Math.sin(distance / 214)
   })
   const pick = () => balls[Math.floor(Math.random() * balls.length)]
-  let ammo = pick(), angle = -Math.PI / 2, score = 0, offset = 0
+  let ammo = pick(), nextAmmo = pick(), angle = -Math.PI / 2, score = 0, offset = 0
   let shot: {x: number, y: number, dx: number, dy: number} | undefined
   function bead(x: number, y: number, color: number) {
     oval(x, y, 11, ink)
     oval(x, y, 10, colors[color])
     oval(x - 3, y - 4, 3, '#fff9')
   }
+  function swap() {
+    if (shot) return
+    const previous = ammo
+    ammo = nextAmmo
+    nextAmmo = previous
+  }
+  function reload() {
+    if (!balls.length) return
+    ammo = balls.includes(nextAmmo) ? nextAmmo : pick()
+    nextAmmo = pick()
+  }
   function insert(i: number) {
     balls.splice(i, 0, ammo)
-    let combo = 1
+    let combo = 0
     while (i >= 0 && i < balls.length) {
       let first = i, last = i
       while (balls[first - 1] === balls[i]) first--
       while (balls[last + 1] === balls[i]) last++
       if (last - first < 2) break
-      score += (last - first + 1) * 10 * combo
+      score += 20 + (last - first - 2 + combo) * 10
       balls.splice(first, last - first + 1)
       combo++
       if (!first || balls[first] !== balls[first - 1]) break
       i = first
     }
-    ammo = pick()
+    reload()
   }
   return {
-    help: 'tap to shoot. clear groups of three or more before the chain reaches the red gate.',
+    help: 'match three before the red gate. tap to shoot. tap the cannon or press space to swap.',
     move(x, y) { if (!shot) angle = Math.atan2(y - 223, x - 320) },
     down(x, y) {
       if (shot) return
+      if (Math.hypot(x - 320, y - 223) < 33) return swap()
       angle = Math.atan2(y - 223, x - 320)
       shot = { x: 320, y: 223, dx: Math.cos(angle) * 500, dy: Math.sin(angle) * 500 }
     },
     draw(dt) {
+      if (api.keys.delete('Space')) swap()
       offset += dt * 6
       box(0, 0, 640, 420, '#20444a')
       text(`${score} points`, 320, 25)
@@ -339,7 +436,7 @@ function marble(api: Arcade): Game {
           if (!balls.length) return api.end(score, true)
         } else if (shot.x < 0 || shot.x > 640 || shot.y < 0 || shot.y > 420) {
           shot = undefined
-          ammo = pick()
+          reload()
         } else bead(shot.x, shot.y, ammo)
       }
       if (offset + (balls.length - 1) * 22 >= 1315) return api.end(score, false)
@@ -355,6 +452,7 @@ function marble(api: Arcade): Game {
       oval(0, 0, 28, '#ffcf67')
       oval(0, 0, 22, ink)
       if (!shot) bead(0, 0, ammo)
+      bead(-32, 0, nextAmmo)
       c.restore()
     }
   }

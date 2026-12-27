@@ -1,3 +1,4 @@
+import { gameRandom } from './arcadeTypes.ts'
 import type { Arcade, Game } from './arcadeTypes'
 
 type Move = { from: number; to: number; die: number }
@@ -86,7 +87,10 @@ export function backgammon(api: Arcade): Game {
   let choices: Move[] = []
   let selected = -1
   let winner = ''
-  const roll = () => 1 + Math.floor(Math.random() * 6)
+  const peer = api.peer
+  const random = gameRandom(peer)
+  const roll = () => 1 + Math.floor(random() * 6)
+  const local = () => !peer || peer.seat === (side === 1 ? 0 : 1)
   const name = () => (side === 1 ? 'ivory' : 'red')
   function home(s: number) {
     return 15 - board.reduce((total, n) => total + Math.max(0, n * s), 0)
@@ -123,53 +127,68 @@ export function backgammon(api: Arcade): Game {
       if (i === visible - 1 && count > 5) text(String(count), x, cy, 16, ink)
     }
   }
+  function play(x: number, y: number) {
+    if (winner) {
+      api.end(1500, true)
+      return
+    }
+    if (y >= 187 && y <= 233) {
+      if (!dice.length) {
+        const a = roll()
+        let b = roll()
+        if (opening) {
+          while (b === a) b = roll()
+          side = a > b ? 1 : -1
+          opening = false
+        }
+        dice = a === b ? [a, a, a, a] : [a, b]
+        update()
+      } else if (!choices.length) {
+        side *= -1
+        dice = []
+        selected = -1
+      }
+      return
+    }
+    if (!choices.length) return
+    let point = off
+    if (x < 560) {
+      if (x >= 258 && x < 302) point = bar(side)
+      else {
+        const col = Math.floor((x - (x >= 302 ? 44 : 0)) / 43)
+        point = y < 210 ? 12 + col : 11 - col
+      }
+    }
+    const move = choices.find((m) => m.from === selected && m.to === point)
+    if (!move) {
+      if (choices.some((m) => m.from === point)) selected = point
+      return
+    }
+    apply(board, side, move)
+    dice.splice(dice.indexOf(move.die), 1)
+    if (home(side) === 15) {
+      winner = name()
+      if (peer) api.end(local() ? 1500 : home(-side) * 100, local())
+      return
+    }
+    if (!dice.length) side *= -1
+    update()
+  }
   return {
-    help: 'ivory moves 24 → 1, red 1 → 24. tap a checker then a lit point. enter from the bar first. bear off in the last six.',
+    help:
+      (peer ? (peer.seat ? 'you are red. ' : 'you are ivory. ') : '') +
+      'ivory moves 24 → 1, red 1 → 24. tap a checker then a lit point. enter from the bar first. bear off in the last six.',
     down(x, y) {
-      if (winner) {
-        api.end(1500, true)
-        return
+      if (!local() || (peer && winner)) return
+      if (peer) {
+        x = Math.max(0, Math.min(640, Math.round(x)))
+        y = Math.max(0, Math.min(420, Math.round(y)))
+        peer.send(x, y, false)
       }
-      if (y >= 187 && y <= 233) {
-        if (!dice.length) {
-          const a = roll()
-          let b = roll()
-          if (opening) {
-            while (b === a) b = roll()
-            side = a > b ? 1 : -1
-            opening = false
-          }
-          dice = a === b ? [a, a, a, a] : [a, b]
-          update()
-        } else if (!choices.length) {
-          side *= -1
-          dice = []
-          selected = -1
-        }
-        return
-      }
-      if (!choices.length) return
-      let point = off
-      if (x < 560) {
-        if (x >= 258 && x < 302) point = bar(side)
-        else {
-          const col = Math.floor((x - (x >= 302 ? 302 : 0)) / 43)
-          point = y < 210 ? 12 + col : 11 - col
-        }
-      }
-      const move = choices.find((m) => m.from === selected && m.to === point)
-      if (!move) {
-        if (choices.some((m) => m.from === point)) selected = point
-        return
-      }
-      apply(board, side, move)
-      dice.splice(dice.indexOf(move.die), 1)
-      if (home(side) === 15) {
-        winner = name()
-        return
-      }
-      if (!dice.length) side *= -1
-      update()
+      play(x, y)
+    },
+    receive(x, y, up) {
+      if (peer && !local() && !up && !winner) play(x, y)
     },
     draw() {
       box(0, 0, 640, 420, ink)
@@ -206,11 +225,11 @@ export function backgammon(api: Arcade): Game {
       }
       box(0, 187, 640, 46, ink)
       if (winner) {
-        text(winner + ' wins · tap to finish', 320, 210, 21, gold)
+        text(winner + (peer ? ' wins' : ' wins · tap to finish'), 320, 210, 21, gold)
         return
       }
       if (opening) {
-        text('tap here for the opening roll', 320, 210, 20, gold)
+        text(local() ? 'tap here for the opening roll' : 'waiting for ivory to roll', 320, 210, 20, gold)
         return
       }
       text(name(), 64, 210, 20, side === 1 ? ivory : red)
@@ -224,7 +243,7 @@ export function backgammon(api: Arcade): Game {
         else if (selected >= 24) prompt = 'enter from the bar'
         else prompt = selected < 0 ? 'choose a checker' : 'choose a gold point'
       }
-      text(prompt, 465, 210, 18, gold)
+      text(local() ? prompt : 'waiting for ' + name(), 465, 210, 18, gold)
     },
   }
 }

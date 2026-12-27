@@ -105,63 +105,84 @@ export function puzzles(id: string, api: Arcade): Game {
         }
         selected = -1
         const extra = moves - (2 ** count - 1)
-        if (pegs[2].length === count) finish(1000 + (extra ? 0 : count * 2000) - extra * 10 - time)
+        if (pegs[2].length === count) finish(1000 + (extra ? 0 : count * 2000) - extra * 10 - Math.floor(time) + 2 ** count - 1)
       }
     }
   }
 
   if (id === 'yek_temple_puz') {
-    let n = 3
+    let cols = 3
+    let rows = 3
     let tiles: number[] = []
     let blank = 0
+    let solved = false
+    let pressed = ''
+    function slide(i: number) {
+      if (i < 0 || i >= tiles.length || !adjacent(blank, i, cols)) return
+      tiles[blank] = tiles[i]
+      blank = i
+      tiles[i] = tiles.length - 1
+      moves++
+      solved = tiles.every((t, k) => t === k)
+    }
     function reset() {
-      moves = time = 0
-      tiles = range(n * n)
+      tiles = range(cols * rows)
       blank = tiles.length - 1
       let prev = -1
-      for (let i = 0; i < n * n * 14 || tiles.every((t, k) => t === k); i++) {
-        const next = shuffle(range(tiles.length).filter(k => k !== prev && adjacent(k, blank, n)))[0]
+      for (let i = 0; i < tiles.length * 14 || solved; i++) {
+        const next = shuffle(range(tiles.length).filter(k => k !== prev && adjacent(k, blank, cols)))[0]
         prev = blank
-        tiles[blank] = tiles[next]
-        blank = next
-        tiles[blank] = tiles.length - 1
+        slide(next)
       }
+      moves = time = 0
     }
     reset()
     return {
-      help: 'slide tiles into the gap to restore the picture in number order. leave the last space empty.',
+      help: 'tap a tile or use arrow keys to slide it into the gap. restore the picture in number order.',
       draw(dt) {
-        header(dt, `${n} × ${n}    •    ${moves} moves    •    ${Math.floor(time)}s`)
-        const s = 360 / n
-        const g = grid(n, s)
-        text('−', 96, 220, 34)
-        text('+', 544, 220, 34)
+        const key = [...api.keys].find(k => k.startsWith('Arrow')) ?? ''
+        if (!solved && key && key !== pressed) {
+          const steps: Record<string, number> = { ArrowRight: -1, ArrowDown: -cols, ArrowLeft: 1, ArrowUp: cols }
+          slide(blank + steps[key])
+        }
+        pressed = key
+        header(dt, `${cols} × ${rows}    •    ${moves} moves    •    ${Math.floor(time)}s`)
+        const w = 360 / cols
+        const h = 360 / rows
+        for (const [x, label] of [[76, 'columns'], [564, 'rows']] as const) {
+          text(label, x, 176, 17)
+          box(x - 51, 197, 45, 44, '#387477')
+          box(x + 6, 197, 45, 44, '#387477')
+          text('−', x - 28, 220, 28)
+          text('+', x + 28, 220, 28)
+        }
         tiles.forEach((tile, i) => {
-          if (i === blank) return
-          const x = g.x(i) - s / 2
-          const y = g.y(i) - s / 2
+          if (i === blank && !solved) return
+          const x = 140 + i % cols * w
+          const y = 45 + Math.floor(i / cols) * h
           c.save()
-          box(x, y, s - 2, s - 2, '#69bfbe')
+          box(x, y, w - 2, h - 2, '#69bfbe')
           c.clip()
-          api.image('temple', x + 180 - tile % n * s, y + 180 - Math.floor(tile / n) * s, 360, 360)
-          box(x + 3, y + 3, 26, 22, ink)
-          text(tile + 1, x + 16, y + 15, 15)
+          api.image('temple', x + 180 - tile % cols * w, y + 180 - Math.floor(tile / cols) * h, 360, 360)
+          if (!solved) {
+            box(x + 3, y + 3, 26, 22, ink)
+            text(tile + 1, x + 16, y + 15, 15)
+          }
           c.restore()
         })
+        if (solved) finish(tiles.length * 1000 - Math.floor(time) * 50 - moves * 10)
       },
       down(x, y) {
-        if (Math.abs(y - 220) < 35 && (x < 140 || x > 500)) {
-          n = Math.max(2, Math.min(8, n + (x < 140 ? -1 : 1)))
+        if (solved) return
+        if (x < 140 || x >= 500) {
+          const dx = x - (x < 140 ? 76 : 564)
+          if (Math.abs(y - 219) > 22 || Math.abs(dx) > 51 || Math.abs(dx) < 6) return
+          if (x < 140) cols = Math.max(2, Math.min(8, cols + Math.sign(dx)))
+          else rows = Math.max(2, Math.min(8, rows + Math.sign(dx)))
           reset()
           return
         }
-        const i = grid(n, 360 / n).hit(x, y)
-        if (i < 0 || !adjacent(blank, i, n)) return
-        tiles[blank] = tiles[i]
-        blank = i
-        tiles[i] = tiles.length - 1
-        moves++
-        if (tiles.every((t, k) => t === k)) finish(n * n * 1000 - time * 50 - moves * 10)
+        slide(Math.floor((y - 45) * rows / 360) * cols + Math.floor((x - 140) * cols / 360))
       }
     }
   }
@@ -175,6 +196,8 @@ export function puzzles(id: string, api: Arcade): Game {
     const flags = new Set<number>()
     const open = new Set<number>()
     let flag = false
+    let lost = false
+    const flagging = () => flag || api.keys.has('ShiftLeft') || api.keys.has('ShiftRight')
     function count(i: number) {
       return near[i].filter(j => mines.has(j)).length
     }
@@ -184,11 +207,11 @@ export function puzzles(id: string, api: Arcade): Game {
       if (!count(i)) near[i].forEach(reveal)
     }
     return {
-      help: 'uncover safe sand. numbers count nearby cacti. switch to flag mode to mark danger.',
+      help: 'uncover safe sand. numbers count nearby cacti. hold shift or toggle flag mode to mark danger.',
       draw(dt) {
         header(mines.size ? dt : 0, `${10 - flags.size} cacti    •    ${open.size} / 86 safe`)
-        box(488, 11, 125, 40, flag ? gold : sand)
-        text(flag ? 'flag mode' : 'dig mode', 550, 31, 17, ink)
+        box(488, 11, 125, 40, flagging() ? gold : sand)
+        text(flagging() ? 'flag mode' : 'dig mode', 550, 31, 17, ink)
         for (const i of cells) {
           c.beginPath()
           for (let k = 0; k < 6; k++) {
@@ -197,25 +220,31 @@ export function puzzles(id: string, api: Arcade): Game {
           }
           c.fillStyle = open.has(i) ? sand : flags.has(i) ? gold : '#448a86'
           c.fill()
-          if (flags.has(i)) text('⚑', x(i), y(i), 21, ink)
+          if (lost && mines.has(i)) text('✹', x(i), y(i), 24, gold)
+          else if (flags.has(i)) text(lost ? '×' : '⚑', x(i), y(i), 21, ink)
           if (open.has(i) && count(i)) text(count(i), x(i), y(i), 21, ink)
         }
+        if (lost) finish(0, false)
       },
       down(px, py) {
+        if (lost) return
         if (px >= 488 && py <= 54) {
           flag = !flag
           return
         }
         const i = cells.find(j => Math.hypot(px - x(j), py - y(j)) < 23)
         if (i === undefined || open.has(i)) return
-        if (flag) {
+        if (flagging()) {
           if (flags.has(i)) flags.delete(i)
           else if (flags.size < 10) flags.add(i)
           return
         }
         if (flags.has(i)) return
         if (!mines.size) shuffle(cells.filter(j => i !== j && !near[i].includes(j))).slice(0, 10).forEach(j => mines.add(j))
-        if (mines.has(i)) return finish(0, false)
+        if (mines.has(i)) {
+          lost = true
+          return
+        }
         reveal(i)
         if (open.size === 86) finish(45000 - time * 1000)
       }
@@ -230,6 +259,7 @@ export function puzzles(id: string, api: Arcade): Game {
       [9, 9, 9, 9, 9, 9, 1]
     ]
     let level = 0
+    let total = 0
     const root = 6 * 13 + 6
     const dirs = [-13, 1, 13, -1]
     const pipes = new Map<number, number>()
@@ -301,68 +331,111 @@ export function puzzles(id: string, api: Arcade): Game {
         pipes.set(i, rotate(pipes.get(i)!))
         update()
         if (lit.size !== pipes.size) return
-        if (++level === patterns.length) finish(level * 50000 - time * 100)
+        total += 50000 - Math.floor(time) * 100
+        if (++level === patterns.length) finish(total)
         else build()
       }
     }
   }
 
   if (id === 'mahjongg') {
-    const tiles: {x: number, y: number, z: number, type: number, gone: boolean}[] = []
-    const pairs = shuffle(range(72).map(i => i % 36))
-    // pair opposite ends of each row so every deal has a solution, top layer first.
-    const layers = [[12, 8, 10, 12, 14, 10, 8, 12], [6, 6, 6, 6, 6, 6], [4, 4, 4, 4], [2, 2], [2]]
-    layers.forEach((rows, z) => rows.forEach((width, r) => {
-      const y = 228 + (r - (rows.length - 1) / 2) * 44 - 4 * z
-      for (let k = 0; k < width / 2; k++) {
-        const type = pairs.pop()!
-        for (const side of [-1, 1]) {
-          const x = 320 + side * (k + .5) * 42 - 3 * z
-          tiles.push({x, y, z, type, gone: false})
+    const suits = ['#d95b43', '#c02942', '#542437', '#53777a', '#ecd078', '#549a4f']
+    const rows = [
+      [12, 8, 10, 13, 14, 10, 8, 12],
+      [6, 6, 6, 6, 6, 6],
+      [4, 4, 4, 4],
+      [2, 2],
+      [1],
+    ]
+    const tiles: { x: number, y: number, z: number, type: number, gone: boolean }[] = []
+    rows.forEach((layer, z) => layer.forEach((width, r) => {
+      const row = r + (8 - layer.length) / 2
+      for (let k = 0; k < width; k++) {
+        let col = k + (14 - width) / 2
+        let offset = 0
+        // the turtle has a half-row at its head and tail, and one centered cap.
+        if (z === 0 && r === 3) {
+          col = k
+          if (k === 0) offset = .5
         }
+        if (z === 0 && r === 4) {
+          col = k + 1
+          if (col > 12) offset = -.5
+        }
+        const x = 40 + col * 40 - z * 3
+        const y = 72 + (row + offset) * 44 - z * 3
+        tiles.push({ x, y, z, type: 0, gone: false })
       }
     }))
-    function free(i: number) {
-      const t = tiles[i]
-      let left = false
-      let right = false
-      for (const other of tiles) {
-        if (other.gone) continue
+    const sides = tiles.map(t => {
+      const above: number[] = []
+      const left: number[] = []
+      const right: number[] = []
+      tiles.forEach((other, i) => {
         const dx = other.x - t.x
-        if (other.z > t.z && Math.abs(dx) < 37 && Math.abs(other.y - t.y) < 39) return false
-        if (other.y !== t.y || other.z !== t.z) continue
-        if (dx === -42) left = true
-        if (dx === 42) right = true
-      }
-      return !left || !right
+        const dy = Math.abs(other.y - t.y)
+        if (other.z === t.z + 1 && dy < 40 && Math.abs(dx) < 36) above.push(i)
+        if (other.z !== t.z || dy >= 44) return
+        if (dx === -40) left.push(i)
+        if (dx === 40) right.push(i)
+      })
+      return { above, left, right }
+    })
+    const removed = (i: number) => tiles[i].gone
+    function free(i: number) {
+      const { above, left, right } = sides[i]
+      return !removed(i) && above.every(removed) && (left.every(removed) || right.every(removed))
     }
+    // assign faces in a legal removal order. retry if the last pair is stacked.
+    const indices = range(tiles.length)
+    const pairs = shuffle(range(72).map(i => i % 36))
+    function deal() {
+      for (const t of tiles) t.gone = false
+      for (const type of pairs) {
+        const available = shuffle(indices.filter(free))
+        if (available.length < 2) return false
+        for (const i of available.slice(0, 2)) {
+          tiles[i].type = type
+          tiles[i].gone = true
+        }
+      }
+      return true
+    }
+    while (!deal()) shuffle(pairs)
+    for (const t of tiles) t.gone = false
+
     function pair() {
       const seen = new Map<number, number>()
-      for (const [i, t] of tiles.entries()) {
-        if (t.gone || !free(i)) continue
-        if (seen.has(t.type)) return [seen.get(t.type)!, i]
-        seen.set(t.type, i)
+      for (const i of indices.filter(free)) {
+        const type = tiles[i].type
+        if (seen.has(type)) return [seen.get(type)!, i]
+        seen.set(type, i)
       }
       return []
     }
     let hint: number[] = []
     return {
-      help: 'match the same number and color. each tile needs a clear top and one open side.',
+      help: 'match symbols of the same suit. clear the top and one side of each tile. hints cost 60 seconds.',
       draw(dt) {
-        header(dt, `${tiles.length / 2 - moves} pairs left    •    ${Math.floor(time)}s`)
+        header(dt, `${72 - moves} pairs left    •    ${Math.floor(time)}s`)
         text('hint', 565, 23, 18, gold)
         tiles.forEach(({x, y, z, type, gone}, i) => {
           if (gone) return
-          box(x - 20, y - 18, 41, 45, '#56392d')
-          box(x - 20, y - 21, 40, 42, selected === i || hint.includes(i) ? gold : z ? '#fff9e4' : sand)
-          box(x - 16, y - 16, 32, 31, colors[Math.floor(type / 9)])
-          text(type + 1, x, y, 19, ink)
+          const suit = type < 27 ? Math.floor(type / 9) : type < 30 ? 3 : type < 34 ? 4 : 5
+          const face = type < 27 ? type % 9 + 1 : String.fromCharCode(65 + type - 27)
+          box(x - 19, y - 18, 40, 44, '#694130')
+          box(x - 19, y - 21, 38, 41, selected === i || hint.includes(i) ? gold : z ? '#fff9e4' : sand)
+          box(x - 15, y - 17, 30, 33, suits[suit])
+          text(face, x, y - 3, 21, suit === 4 ? ink : '#fff')
+          for (let j = 0; j <= suit % 3; j++) {
+            box(x - 2 - suit % 3 * 4 + j * 8, y + 8, 4, 4, suit === 4 ? ink : sand)
+          }
         })
       },
       down(x, y) {
         if (y < 43 && x > 520) {
           hint = pair()
-          time += 10
+          time += 60
           return
         }
         hint = []
@@ -376,7 +449,7 @@ export function puzzles(id: string, api: Arcade): Game {
             t.gone = tiles[selected].gone = true
             selected = -1
             moves++
-            if (moves * 2 === tiles.length) finish(10000 - time * 10)
+            if (moves === 72) finish(10000 - Math.floor(time) * 10)
             else if (!pair().length) finish(0, false)
           }
           return
@@ -392,19 +465,25 @@ export function puzzles(id: string, api: Arcade): Game {
   let level = 1
   let delay = 0
   let combo = 0
-  let matched = new Set<number>()
   function find() {
-    const found = new Set<number>()
-    for (let i = 0; i < 64; i++) {
-      for (const d of [1, 8]) {
-        if (d === 1 && i % 8 > 5) continue
-        if (board[i] === board[i + d] && board[i] === board[i + 2 * d]) {
-          found.add(i).add(i + d).add(i + 2 * d)
-        }
+    const cells = new Set<number>()
+    let points = 0
+    let energy = 0
+    for (const d of [1, 8]) {
+      for (let i = 0; i < 64; i++) {
+        const limit = d === 1 ? 8 - i % 8 : 8 - Math.floor(i / 8)
+        if (limit < 3 || (limit < 8 && board[i - d] === board[i])) continue
+        let length = 1
+        while (length < limit && board[i + d * length] === board[i]) length++
+        if (length < 3) continue
+        for (let j = 0; j < length; j++) cells.add(i + j * d)
+        points += (points ? 180 : 100) + (length - 3) * 70
+        energy += d === 1 ? Math.max(20, 50 - 7 * (level - 1)) : 50
       }
     }
-    return found
+    return { cells, points, energy }
   }
+  let matched: ReturnType<typeof find>
   function swap(i: number, j: number) {
     ;[board[i], board[j]] = [board[j], board[i]]
   }
@@ -413,7 +492,7 @@ export function puzzles(id: string, api: Arcade): Game {
       for (const j of [i + 1, i + 8]) {
         if (j >= 64 || !adjacent(i, j, 8)) continue
         swap(i, j)
-        const ok = find().size > 0
+        const ok = find().cells.size > 0
         swap(i, j)
         if (ok) return true
       }
@@ -430,18 +509,12 @@ export function puzzles(id: string, api: Arcade): Game {
     } while (!playable())
   }
   function drop() {
-    const lines = Math.floor(matched.size / 3)
-    score += 100 + (matched.size - 3 * lines) * 70 + (lines - 1) * 80 + combo++ * 90
-    life += Math.max(20, 51 - level) * lines
-    if (life >= 360) {
-      level++
-      score += 5000
-      life = 180
-    }
+    score += matched.points + combo++ * 90
+    life = Math.min(360, life + matched.energy)
     for (let col = 0; col < 8; col++) {
       let target = 56 + col
       for (let i = target; i >= 0; i -= 8) {
-        if (matched.has(i)) continue
+        if (matched.cells.has(i)) continue
         board[target] = board[i]
         target -= 8
       }
@@ -449,17 +522,39 @@ export function puzzles(id: string, api: Arcade): Game {
     }
     matched = find()
     delay = .25
-    if (!matched.size && !playable()) generate()
+    if (matched.cells.size) return
+    if (life === 360) {
+      level++
+      score += 5000
+      life = 180
+      generate()
+    } else if (!playable()) generate()
+  }
+  function pick(x: number, y: number) {
+    if (matched.cells.size) return
+    const i = g.hit(x, y)
+    if (i === -1 || i === selected) selected = -1
+    else if (selected < 0 || !adjacent(i, selected, 8)) selected = i
+    else {
+      swap(i, selected)
+      matched = find()
+      if (!matched.cells.size) swap(i, selected)
+      selected = -1
+      combo = 0
+      delay = .25
+    }
   }
   generate()
+  matched = find()
   return {
     help: 'swap neighboring gems to line up three or more. fill the bar for a level bonus before it runs out.',
     draw(dt) {
       header(dt, `level ${level}    •    ${score} points`)
-      if (matched.size) {
+      if (life < 360) life -= dt * (level + 6)
+      if (matched.cells.size) {
         delay -= dt
         if (delay <= 0) drop()
-      } else life -= dt * (level + 6)
+      }
       if (life <= 0) return finish(score, score > 0)
       box(526, 45, 18, 360, ink)
       box(526, 405 - life, 18, life, life < 65 ? '#ff734b' : gold)
@@ -467,25 +562,16 @@ export function puzzles(id: string, api: Arcade): Game {
         const x = g.x(i)
         const y = g.y(i)
         box(x - 21, y - 21, 42, 42, selected === i ? sand : '#305960')
-        const size = matched.has(i) ? 12 : 36
+        const size = matched.cells.has(i) ? 12 : 36
         box(x - size / 2, y - size / 2, size, size, colors[gem])
         const offset = id === 'yek_gemswap' ? 2 : 0
         api.image(objects[gem + offset], x, y, size, size)
       })
     },
-    down(x, y) {
-      if (matched.size) return
+    down: pick,
+    up(x, y) {
       const i = g.hit(x, y)
-      if (i === -1 || i === selected) selected = -1
-      else if (selected < 0 || !adjacent(i, selected, 8)) selected = i
-      else {
-        swap(i, selected)
-        matched = find()
-        if (!matched.size) swap(i, selected)
-        selected = -1
-        combo = 0
-        delay = .25
-      }
+      if (selected >= 0 && i >= 0 && adjacent(selected, i, 8)) pick(x, y)
     }
   }
 }
