@@ -1,0 +1,117 @@
+dialog.dialogue {
+  --stage: min(100vw, 154.167dvh);
+  position: fixed;
+  inset: auto auto calc(50dvh - var(--stage) * .225) max(1vw, 50vw - var(--stage) * .48);
+  width: min(98vw, max(540px, var(--stage) * .6));
+  max-width: none;
+  aspect-ratio: 555/175;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: black;
+  container-type: inline-size;
+}
+.dialogue::backdrop { background: transparent }
+.dialogue::before {
+  content: '';
+  position: absolute;
+  left: 21.44%;
+  top: 27.43%;
+  width: 78.56%;
+  height: 59.43%;
+  background: url(/sheets/gui-3.png) .1861% 98.353% / 469.725% 1968.27% no-repeat;
+}
+.dialogue header {
+  width: 21%;
+  font: bold 2.32cqw/1.05 Arial, sans-serif;
+  color: #fff9d5;
+  text-shadow: 0 1px 2px black, 1px 0 2px black;
+  text-align: center;
+}
+.dialogue header::before {
+  content: '';
+  display: block;
+  width: 100%;
+  aspect-ratio: 116/152;
+  background: url(/sheets/dialogue.webp) 0 0 / 600% 600% no-repeat;
+}
+.dialogue button { font: inherit; padding: 0; border: none; background: transparent; cursor: pointer }
+.dialogue header button {
+  position: absolute;
+  inset: 24% 0 auto auto;
+  width: 5%;
+  height: 16%;
+  color: transparent;
+}
+.dialogue section {
+  position: absolute;
+  inset: 35% 5% 17% 26%;
+  overflow: auto;
+  scrollbar-width: thin;
+  font: max(11px, 2.4cqw)/1.2 Arial, sans-serif;
+}
+.dialogue p { margin: 0 0 .5cqw; white-space: pre-line }
+.dialogue section button {
+  display: flex;
+  align-items: baseline;
+  text-align: start;
+  color: inherit;
+  width: 100%;
+  padding: .2cqw 0;
+}
+.dialogue section button::before {
+  content: '';
+  flex: none;
+  width: 2.16cqw;
+  height: 1.98cqw;
+  margin-inline-end: 1.35cqw;
+  background: url(/sheets/gui-0.png) 92.885% 3.329% / 8533.333% 6654.545% no-repeat;
+}
+.dialogue section button:is(:hover,:focus-visible) { color: #600 }
+.dialogue section button:is(:hover,:focus-visible)::before { background-position: 28.261% 82.386% }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialogue::before { animation: dialogue-fade .43s steps(9) }
+  .dialogue section { animation: dialogue-fade .43s steps(9) }
+  .dialogue header { animation: dialogue-snap .65s steps(14) }
+}
+@keyframes dialogue-fade { from { opacity: 0 } }
+@keyframes dialogue-snap {
+  from { transform: translateY(85%) }
+  70% { transform: translateY(-5%) }
+  to { transform: translateY(0) }
+}
+.dialogue[data-npc="jungle1"] header::before { background-position: 0% 0% }
+.dialogue[data-npc="jungle_balloonman_c0"] header::before { background-position: 20% 0% }
+.dialogue[data-npc="jungle_coconut"] header::before { background-position: 40% 0% }
+.dialogue[data-npc="jungle_furstore"] header::before { background-position: 60% 0% }
+.dialogue[data-npc="jungle_leisure_boy"] header::before { background-position: 80% 0% }
+.dialogue[data-npc="jungle_leisure_girl"] header::before { background-position: 100% 0% }
+.dialogue[data-npc="jungle_lighthousefisherman"] header::before { background-position: 0% 20% }
+.dialogue[data-npc="jungle_lighthouselady"] header::before { background-position: 20% 20% }
+.dialogue[data-npc="jungle_templeexplorer"] header::before { background-position: 40% 20% }
+.dialogue[data-npc="jungle_traderman"] header::before { background-position: 60% 20% }
+.dialogue[data-npc="jungle_village"] header::before { background-position: 80% 20% }
+.dialogue[data-npc="jungle_village_bar"] header::before { background-position: 100% 20% }
+.dialogue[data-npc="jungle_village_weapons"] header::before { background-position: 0% 40% }
+.dialogue[data-npc="jungle_village_yello"] header::before { background-position: 20% 40% }
+.dialogue[data-npc="nomans_witchdoctor"] header::before { background-position: 40% 40% }
+.dialogue[data-npc="tutorial_cabinboy"] header::before { background-position: 60% 40% }
+.dialogue[data-npc="tutorial_captain"] header::before { background-position: 80% 40% }
+.dialogue[data-npc="volcano_balloonman_c0"] header::before { background-position: 100% 40% }
+.dialogue[data-npc="volcano_bridgegirl"] header::before { background-position: 0% 60% }
+.dialogue[data-npc="volcano_currencyExchange"] header::before { background-position: 20% 60% }
+.dialogue[data-npc="volcano_furstore"] header::before { background-position: 40% 60% }
+.dialogue[data-npc="volcano_junkyardman"] header::before { background-position: 60% 60% }
+.dialogue[data-npc="volcano_junkyardracer"] header::before { background-position: 80% 60% }
+.dialogue[data-npc="volcano_leisure_boy"] header::before { background-position: 100% 60% }
+.dialogue[data-npc="volcano_leisure_girl"] header::before { background-position: 0% 80% }
+.dialogue[data-npc="volcano_path2oldman"] header::before { background-position: 20% 80% }
+.dialogue[data-npc="volcano_tunneldigger"] header::before { background-position: 40% 80% }
+.dialogue[data-npc="volcano_tunnelguard"] header::before { background-position: 60% 80% }
+.dialogue[data-npc="volcano_tunnelmechanic"] header::before { background-position: 80% 80% }
+.dialogue[data-npc="volcano_tunnelplumber"] header::before { background-position: 100% 80% }
+.dialogue[data-npc="volcano_village"] header::before { background-position: 0% 100% }
+.dialogue[data-npc="volcano_village_weapons"] header::before { background-position: 20% 100% }
+.dialogue[data-npc="volcano_village_wiseman"] header::before { background-position: 40% 100% }

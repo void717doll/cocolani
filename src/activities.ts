@@ -3,6 +3,7 @@ import { account } from './state'
 import data from './activities.json'
 import conversations from './dialogue.json'
 import './activities.css'
+import './dialogue.css'
 import { games, run } from './arcade'
 
 type Activity = {
@@ -85,6 +86,10 @@ export function personAt(x: number, y: number) {
 export function talk(id: string, shop: () => void) {
   const { name, lines, game } = script(id)
   const dialog = panel(name)
+  dialog.className = 'dialogue'
+  dialog.dataset.npc = id
+  dialog.setAttribute('aria-label', name)
+  dialog.querySelector('button')!.setAttribute('aria-label', arabic ? 'إغلاق' : 'Close')
   const content = document.createElement('section')
   content.dir = arabic ? 'rtl' : 'ltr'
   dialog.append(content)
@@ -93,6 +98,7 @@ export function talk(id: string, shop: () => void) {
     const paragraph = document.createElement('p')
     paragraph.textContent = text
     content.replaceChildren(paragraph)
+    content.scrollTop = 0
     for (const [answer, link] of replies) {
       choice(content, answer, () => {
         if (id === 'jungle_village' && key === '4' && answer === replies[0][0]) {
@@ -105,9 +111,9 @@ export function talk(id: string, shop: () => void) {
     if (id === 'jungle_village' && (key === '2' || key === '3')) choice(content, arabic ? 'رجوع' : 'Back', () => show('1'))
     if (!replies.length && lines[next]) choice(content, arabic ? 'تابع' : 'Continue', () => show(next))
     if (!replies.length && !lines[next]) choice(content, arabic ? 'وداعاً' : 'Bye', () => dialog.close())
+    if (games[game]) choice(content, games[game], () => { dialog.close(); play(game) })
   }
   show('1')
-  if (games[game]) choice(dialog, games[game], () => { dialog.close(); play(game) })
 }
 
 export function activitiesMenu(shop: () => void) {
