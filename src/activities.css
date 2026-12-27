@@ -1,0 +1,37 @@
+.activity {
+  background: #f5eac9;
+  border: 3px solid #492c19;
+  color: #392310;
+  border-radius: 12px;
+  width: min(90vw, 420px);
+  max-height: 86dvh;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.activity::backdrop { background: #0d211b99 }
+.activity header { display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: bold }
+.activity p { line-height: 1.45; white-space: pre-line }
+.activity section div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px }
+.activity button {
+  display: block;
+  padding: 8px;
+  margin-block: 3px;
+  background: #fffbde;
+  border: 1px solid #815332;
+  border-radius: 6px;
+  color: inherit;
+  width: 100%;
+}
+.activity button:hover { background: #ffda87 }
+.activity header button { width: 32px; padding: 4px; color: white; background: #9b3521 }
+.activity.player { width: min(96vw, 112dvh, 920px); max-height: 97dvh; padding: 4px 10px 10px }
+.activity canvas {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  background: #1d3938;
+  border-radius: 4px;
+}
+.activity.player footer { display: flex; align-items: center; gap: 8px; min-height: 40px }
+.activity.player output { flex: 1 }
+.activity.player footer button { width: auto }

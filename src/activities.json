@@ -1,0 +1,668 @@
+{
+  "home_tribe1_exterior": {
+    "people": [],
+    "games": [],
+    "audio": []
+  },
+  "home_tribe1_interior": {
+    "people": [],
+    "games": [],
+    "audio": []
+  },
+  "home_tribe2_exterior": {
+    "people": [],
+    "games": [],
+    "audio": []
+  },
+  "home_tribe2_interior": {
+    "people": [],
+    "games": [],
+    "audio": []
+  },
+  "jungle1": {
+    "people": [
+      [
+        "jungle1",
+        813,
+        287
+      ]
+    ],
+    "games": [
+      "mahjongg"
+    ],
+    "audio": [
+      [
+        "jungle1.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle2": {
+    "people": [],
+    "games": [
+      "jumping"
+    ],
+    "audio": [
+      [
+        "jungle2.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle3": {
+    "people": [],
+    "games": [
+      "invaders_coco"
+    ],
+    "audio": [
+      [
+        "soundBridgeLoop.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_furniturestore": {
+    "people": [
+      [
+        "jungle_furstore",
+        121,
+        197
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "jungle_furniture.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_leisure": {
+    "people": [
+      [
+        "jungle_leisure_boy",
+        246,
+        148
+      ],
+      [
+        "jungle_leisure_girl",
+        99,
+        392
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "jungle_leisure.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_leisure_outlet": {
+    "people": [],
+    "games": [],
+    "audio": []
+  },
+  "jungle_lighthouse": {
+    "people": [
+      [
+        "jungle_lighthousefisherman",
+        399,
+        88
+      ],
+      [
+        "jungle_lighthouselady",
+        528,
+        411
+      ]
+    ],
+    "games": [
+      "yek_fishing"
+    ],
+    "audio": [
+      [
+        "jungle_lighthouse.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_path1": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "jungle_path1.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_path2": {
+    "people": [],
+    "games": [
+      "yek_gemswap",
+      "yeknom_river"
+    ],
+    "audio": [
+      [
+        "jungle_path2.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_path3": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "jungle_path3.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_path4": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "jungle_path4.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_path5": {
+    "people": [
+      [
+        "jungle_traderman",
+        530,
+        185
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "jungle_path5.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_path6": {
+    "people": [
+      [
+        "jungle_coconut",
+        244,
+        210
+      ]
+    ],
+    "games": [
+      "yek_coconut"
+    ],
+    "audio": [
+      [
+        "jungle_path6.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_temple": {
+    "people": [],
+    "games": [
+      "tower"
+    ],
+    "audio": []
+  },
+  "jungle_temple_corridor1": {
+    "people": [],
+    "games": [],
+    "audio": []
+  },
+  "jungle_temple_corridor2": {
+    "people": [],
+    "games": [],
+    "audio": []
+  },
+  "jungle_temple_corridor3": {
+    "people": [
+      [
+        "jungle_templeexplorer",
+        734,
+        265
+      ]
+    ],
+    "games": [
+      "yek_temple_puz"
+    ],
+    "audio": []
+  },
+  "jungle_temple_corridor4": {
+    "people": [],
+    "games": [],
+    "audio": []
+  },
+  "jungle_turn": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "jungle_turn.mp3",
+        true
+      ]
+    ]
+  },
+  "jungle_village": {
+    "people": [
+      [
+        "jungle_village",
+        145,
+        403
+      ],
+      [
+        "jungle_village_bar",
+        1137,
+        211
+      ],
+      [
+        "jungle_village_weapons",
+        1528,
+        422
+      ],
+      [
+        "jungle_village_yello",
+        658,
+        231
+      ],
+      [
+        "jungle_balloonman_c0",
+        355,
+        236
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "soundVillageLoop.mp3",
+        true
+      ],
+      [
+        "jungle_village.mp3",
+        false
+      ]
+    ]
+  },
+  "mbc_marbles": {
+    "people": [],
+    "games": [
+      "yek_marble"
+    ],
+    "audio": []
+  },
+  "noman_marbles": {
+    "people": [],
+    "games": [
+      "yek_marble"
+    ],
+    "audio": []
+  },
+  "noman_midbridge": {
+    "people": [
+      [
+        "nomans_witchdoctor",
+        482,
+        326
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "nomans_1.mp3",
+        true
+      ]
+    ]
+  },
+  "noman_summerbeach": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "beach1.mp3",
+        true
+      ]
+    ]
+  },
+  "tutorial_island": {
+    "people": [
+      [
+        "tutorial_captain",
+        644,
+        216
+      ],
+      [
+        "tutorial_cabinboy",
+        356,
+        149
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "tutorial.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_bridge": {
+    "people": [
+      [
+        "volcano_bridgegirl",
+        530,
+        196
+      ]
+    ],
+    "games": [
+      "huhu_cactussearch"
+    ],
+    "audio": [
+      [
+        "volcano_bridge.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_furniture": {
+    "people": [
+      [
+        "volcano_furstore",
+        442,
+        125
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "volcano_furniture.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_junkyard1": {
+    "people": [
+      [
+        "volcano_junkyardman",
+        480,
+        218
+      ]
+    ],
+    "games": [
+      "huhu_cogcalamity"
+    ],
+    "audio": [
+      [
+        "volcano_path.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_junkyard2": {
+    "people": [
+      [
+        "volcano_currencyExchange",
+        710,
+        254
+      ],
+      [
+        "volcano_junkyardracer",
+        407,
+        206
+      ]
+    ],
+    "games": [
+      "huhu_hoverrace"
+    ],
+    "audio": [
+      [
+        "volcano_path.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_leisure": {
+    "people": [
+      [
+        "volcano_leisure_boy",
+        795,
+        122
+      ],
+      [
+        "volcano_leisure_girl",
+        593,
+        314
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "volcano_leisure.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_mountain1": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "volcano_mountain1.mp3",
+        true
+      ],
+      [
+        "volcano_avalanche.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_mountain2": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "volcano_mountain1.mp3",
+        true
+      ],
+      [
+        "volcano_avalanche.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_mountain3": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "volcano_mountain1.mp3",
+        true
+      ],
+      [
+        "volcano_avalanche.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_mountain4": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "volcano_mountain1.mp3",
+        true
+      ],
+      [
+        "volcano_avalanche.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_mountain5": {
+    "people": [],
+    "games": [],
+    "audio": []
+  },
+  "volcano_path1": {
+    "people": [],
+    "games": [
+      "huhu_gemswap"
+    ],
+    "audio": [
+      [
+        "volcano_path.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_path2": {
+    "people": [
+      [
+        "volcano_path2oldman",
+        754,
+        377
+      ]
+    ],
+    "games": [
+      "huhu_sheepshelter"
+    ],
+    "audio": [
+      [
+        "volcano_path2.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_temple1": {
+    "people": [],
+    "games": [
+      "huhu_river"
+    ],
+    "audio": [
+      [
+        "volcano_temple1.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_temple2": {
+    "people": [],
+    "games": [],
+    "audio": [
+      [
+        "volcano_temple2.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_tunnel1": {
+    "people": [
+      [
+        "volcano_tunnelmechanic",
+        229,
+        265
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "volcano_tunnel1.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_tunnel2": {
+    "people": [
+      [
+        "volcano_tunnelguard",
+        448,
+        146
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "volcano_tunnel2.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_tunnel3": {
+    "people": [
+      [
+        "volcano_tunneldigger",
+        436,
+        239
+      ]
+    ],
+    "games": [
+      "crystal_caves"
+    ],
+    "audio": [
+      [
+        "volcano_tunnel2.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_tunnel4": {
+    "people": [
+      [
+        "volcano_tunnelplumber",
+        251,
+        169
+      ]
+    ],
+    "games": [
+      "volcano_lavatube"
+    ],
+    "audio": [
+      [
+        "volcano_tunnel2.mp3",
+        true
+      ],
+      [
+        "volcano_tunnel_leak.mp3",
+        true
+      ]
+    ]
+  },
+  "volcano_village": {
+    "people": [
+      [
+        "volcano_village",
+        1595,
+        341
+      ],
+      [
+        "volcano_village_weapons",
+        1217,
+        273
+      ],
+      [
+        "volcano_village_wiseman",
+        399,
+        330
+      ],
+      [
+        "volcano_balloonman_c0",
+        1416,
+        301
+      ]
+    ],
+    "games": [],
+    "audio": [
+      [
+        "volcano_village.mp3",
+        true
+      ],
+      [
+        "volcano_village_msc.mp3",
+        false
+      ]
+    ]
+  }
+}

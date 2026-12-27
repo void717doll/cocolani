@@ -1,0 +1,132 @@
+import data from './activities.json'
+import conversations from './dialogue.json'
+import './activities.css'
+import { games, run } from './arcade'
+
+type Activity = {
+  people: [string, number, number][]
+  audio: [string, boolean][]
+  games: string[]
+}
+type Dialogue = {
+  name: string
+  lines: Record<string, [string, [string, string][], string]>
+  game: string
+}
+const activities = data as unknown as Record<string, Activity>
+const scripts = conversations as unknown as Record<string, Dialogue>
+let arabic = false
+let sound = false
+let tracks: HTMLAudioElement[] = []
+let current: Activity
+function playAudio() {
+  for (const track of tracks) track.pause()
+  tracks = []
+  if (!sound) return
+  for (const [name, loop] of current.audio) {
+    const audio = new Audio('/audio/' + name)
+    audio.volume = .35
+    audio.loop = loop
+    tracks.push(audio)
+    audio.play().catch(() => {})
+  }
+}
+
+export function enterRoom(id: string) {
+  current = activities[id]
+  playAudio()
+}
+
+export function toggleSound() {
+  sound = !sound
+  playAudio()
+  return sound
+}
+
+function choice(container: HTMLElement, text: string, action: () => void) {
+  const button = document.createElement('button')
+  button.textContent = text
+  button.onclick = action
+  container.append(button)
+}
+
+function panel(title: string) {
+  const dialog = document.createElement('dialog')
+  dialog.className = 'activity'
+  const heading = document.createElement('header')
+  heading.textContent = title
+  choice(heading, '×', () => dialog.close())
+  dialog.append(heading)
+  dialog.onclose = () => dialog.remove()
+  document.body.append(dialog)
+  dialog.showModal()
+  return dialog
+}
+
+function play(id: string) {
+  const dialog = panel(games[id])
+  dialog.classList.add('player')
+  run(dialog, id)
+  for (const track of tracks) track.pause()
+  dialog.addEventListener('close', playAudio)
+}
+
+function script(id: string) {
+  return scripts[id + (arabic ? '_l1' : '_l0')]
+}
+
+export function personAt(x: number, y: number) {
+  const person = current.people.find(([, px, py]) => Math.abs(px - x) < 36 && Math.abs(py - 30 - y) < 56)
+  if (person) return { id: person[0], name: script(person[0]).name }
+}
+
+export function talk(id: string, shop: () => void) {
+  const { name, lines, game } = script(id)
+  const dialog = panel(name)
+  const content = document.createElement('section')
+  content.dir = arabic ? 'rtl' : 'ltr'
+  dialog.append(content)
+  function show(key: string) {
+    const [text, replies, next] = lines[key] ?? lines['1']
+    const paragraph = document.createElement('p')
+    paragraph.textContent = text
+    content.replaceChildren(paragraph)
+    for (const [answer, link] of replies) {
+      choice(content, answer, () => {
+        if (id === 'jungle_village' && key === '4' && answer === replies[0][0]) {
+          dialog.close()
+          shop()
+        } else if (lines[link]) show(link)
+        else dialog.close()
+      })
+    }
+    if (id === 'jungle_village' && (key === '2' || key === '3')) choice(content, arabic ? 'رجوع' : 'Back', () => show('1'))
+    if (!replies.length && lines[next]) choice(content, arabic ? 'تابع' : 'Continue', () => show(next))
+    if (!replies.length && !lines[next]) choice(content, arabic ? 'وداعاً' : 'Bye', () => dialog.close())
+  }
+  show('1')
+  if (games[game]) choice(dialog, games[game], () => { dialog.close(); play(game) })
+}
+
+export function activitiesMenu(shop: () => void) {
+  const dialog = panel('Island activities')
+  const list = document.createElement('section')
+  dialog.append(list)
+  function display() {
+    list.replaceChildren()
+    choice(list, arabic ? 'English' : 'العربية', () => { arabic = !arabic; display() })
+    for (const [id] of current.people) {
+      choice(list, script(id).name, () => { dialog.close(); talk(id, shop) })
+    }
+    choice(list, 'Shop', () => { dialog.close(); shop() })
+    const heading = document.createElement('h3')
+    heading.textContent = 'Arcade'
+    list.append(heading)
+    const grid = document.createElement('div')
+    list.append(grid)
+    for (const id of new Set([...current.games, ...Object.keys(games)])) {
+      choice(grid, games[id], () => { dialog.close(); play(id) })
+    }
+  }
+  display()
+}
