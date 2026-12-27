@@ -1,4 +1,5 @@
 import { Assets, Container, Graphics, Sprite, Texture, type Spritesheet } from 'pixi.js'
+import { drawFace, loadFaces } from './face'
 import { items } from './items'
 import { state } from './state'
 
@@ -7,6 +8,7 @@ export async function createAvatar() {
     Assets.load<Spritesheet>('/sheets/avatar.json'),
     Assets.load<Spritesheet>('/sheets/outfits.json'),
     Assets.load<Spritesheet>('/sheets/characters.json'),
+    loadFaces(),
   ])
   const actor = new Container()
   const body = new Sprite(bodySheet.textures['avatar-0-0'])
@@ -18,6 +20,7 @@ export async function createAvatar() {
   layers.addChild(body)
   let facing = 0
   let look = state.look
+  let features = ''
   let mask = ''
   let limbs = ''
   const painted = new Map<Texture, Texture>()
@@ -37,7 +40,13 @@ export async function createAvatar() {
     facing = direction
     const key = '-' + direction + '-' + frame
     const original = look === '1M' ? bodySheet.textures['avatar' + key] : characters.textures['avatar' + look + key]
-    if (mask || limbs) {
+    if (features) {
+      if (!painted.has(original)) {
+        const canvas = drawFace(look, features, direction, frame, 0, mask, limbs, 1)
+        painted.set(original, Texture.from(canvas, true))
+      }
+      body.texture = painted.get(original)!
+    } else if (mask || limbs) {
       if (!painted.has(original)) {
         const canvas = paint(original, mask, limbs)
         painted.set(original, new Texture({
@@ -52,8 +61,9 @@ export async function createAvatar() {
     }
   }
 
-  function dress(equipped = state.equipped, appearance = state.look, face = state.mask ?? '', bodyColour = state.limbs ?? '') {
-    if (mask !== face || limbs !== bodyColour || look !== appearance) clearPaint()
+  function dress(equipped = state.equipped, appearance = state.look, face = state.mask ?? '', bodyColour = state.limbs ?? '', custom = state.face ?? '') {
+    if (features !== custom || mask !== face || limbs !== bodyColour || look !== appearance) clearPaint()
+    features = custom
     mask = face
     limbs = bodyColour
     look = appearance
@@ -99,6 +109,7 @@ function paint(texture: Texture, mask: string, limbs: string) {
 }
 
 export function preview(look: string, mask: string, limbs: string) {
+  if (state.face && look === state.look) return drawFace(look, state.face, 0, 0, 0, mask, limbs, 1)
   const sheet = Assets.get<Spritesheet>(look === '1M' ? '/sheets/avatar.json' : '/sheets/characters.json')
   return paint(sheet.textures[look === '1M' ? 'avatar-0-0' : 'avatar' + look + '-0-0'], mask, limbs)
 }

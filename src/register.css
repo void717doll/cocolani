@@ -1,0 +1,144 @@
+.gate .registration {
+  position: absolute;
+  inset: 0;
+  background: url(/sheets/enrol-tribes.webp) center no-repeat;
+  text-align: center;
+  color: #382b1c;
+  font: 15px/1.25 Arial, sans-serif;
+}
+.registration[data-step="1"] { background-image: url(/sheets/enrol-mask.webp) }
+.registration[data-step="2"] { background-image: url(/sheets/enrol-details.webp) }
+.gate .registration button, .registration .exit {
+  position: absolute;
+  inset: auto;
+  color: inherit;
+  font: bold 14px Arial, sans-serif;
+  text-shadow: none;
+}
+.gate .registration :is(.exit,.back,.next,.progress,.logo,.tribes i) {
+  position: absolute;
+  background-image: url(/sheets/enrol-controls.webp);
+  background-repeat: no-repeat;
+}
+.registration h1 {
+  position: absolute;
+  top: 85px;
+  left: 326px;
+  width: 265px;
+  margin: 0;
+  font: bold 19px/24px Arial, sans-serif;
+}
+.gate .registration .language { top: 21px; right: 30px; color: #ffedb1; text-shadow: 1px 2px #30170f; font-size: 17px }
+.gate .registration .exit { left: 820px; top: 72px; width: 30px; height: 30px; background-position: -184px -100px }
+.gate .registration .back { left: 86px; top: 491px; width: 30px; height: 30px; background-position: -214px -100px; transform: scaleX(-1) }
+.registration .progress { left: 121px; top: 496px; width: 90px; height: 25px; background-position-x: -184px }
+.gate .registration .next { left: 790px; top: 486px; width: 50px; height: 32px; transform: scale(-1.4,1.4); background-position: -184px -132px }
+.gate .registration[data-step="2"] .next {
+  left: 711px;
+  top: 486px;
+  height: 36px;
+  transform: none;
+  background: url(/sheets/enrol-mask.webp) -265px -412px;
+  border-radius: 9px;
+  width: 98px;
+}
+.registration .next:disabled { opacity: .5 }
+.registration output {
+  position: absolute;
+  top: 461px;
+  left: 183px;
+  width: 550px;
+  font: bold 14px/18px Arial, sans-serif;
+  color: #8b201c;
+}
+.registration small { position: absolute; font: bold 13px/16px Arial, sans-serif }
+.tribes i { width: 144px; height: 50px; top: 147px }
+.tribes .yeknom { left: 193px; background-position: -40px 0 }
+.tribes .huhuloa { left: 532px; background-position: -40px -50px }
+.registration[dir=rtl] .yeknom { background-position-y: -100px }
+.registration[dir=rtl] .huhuloa { background-position-y: -150px }
+.registration .tribes p { position: absolute; top: 224px; margin: 0; width: 184px; text-align: start }
+.tribes .jungle { left: 207px }
+.tribes .volcano { left: 548px }
+.tribes small:first-of-type { top: 144px; left: 89px; width: 70px }
+.tribes small:last-of-type { top: 346px; left: 743px; width: 72px }
+.gate .registration .tribes button { width: 96px; top: 327px }
+.registration .tribes canvas { display: block; width: 96px; height: 112px; margin-bottom: 4px }
+.tribes button:is(:hover,:focus-visible) canvas { transform: scale(1.1); transform-origin: bottom }
+.registration .logo { top: 124px; left: 607px; width: 184px; height: 50px }
+.registration .preview { position: absolute; top: 132px; left: 462px; width: 226px }
+.registration .preview canvas { display: block; width: 100% }
+.mask small:first-of-type { top: 108px; left: 98px; width: 78px; text-align: start }
+.mask small:nth-of-type(2) { top: 206px; left: 729px; width: 78px }
+.mask small:nth-of-type(3) { top: 383px; left: 729px; width: 110px }
+.gate .registration .features button {
+  top: 159px;
+  width: 42px;
+  height: 59px;
+  background: url(/sheets/enrol-tabs.webp) 0 0 no-repeat;
+  color: transparent;
+}
+.gate .registration .features button[aria-pressed=true] { background-position-y: -59px }
+.registration .features button::before {
+  content: attr(data-key);
+  position: absolute;
+  left: 13px;
+  top: -18px;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  font: bold 12px/16px Arial, sans-serif;
+  color: white;
+  background: #737a53;
+}
+.registration .shapes, .registration .paints {
+  position: absolute;
+  direction: ltr;
+  top: 256px;
+  left: 209px;
+  display: flex;
+  gap: 9.5px;
+  align-items: center;
+  width: 202px;
+  height: 61px;
+}
+.registration .shapes:not(:has(button)) {
+  inset: 254px auto auto 207px;
+  box-sizing: border-box;
+  width: 207px;
+  height: 66px;
+  background: #eeeee4;
+  justify-content: center;
+  padding: 0 12px;
+}
+.gate .registration .shapes button, .gate .registration .paints button {
+  position: static;
+  width: 61px;
+  height: 61px;
+  display: grid;
+  place-items: center;
+}
+.registration .shapes canvas { max-width: 53px; max-height: 46px; filter: drop-shadow(0 2px 1px #0005) }
+.registration .paints { display: grid; gap: 7px 12px; top: 335px; height: 55px; justify-content: center }
+.gate .registration .paints button { width: 24px; height: 24px }
+.registration .paints button[aria-pressed=true] { outline: 1px solid #706747; outline-offset: 2px }
+.gate .registration .random { left: 265px; top: 413px; width: 97px; height: 35px }
+.registration label { position: absolute; top: 392px; width: 195px; left: 492px; font-weight: bold }
+.registration input {
+  display: block;
+  box-sizing: border-box;
+  width: 195px;
+  margin-top: 4px;
+  height: 29px;
+  border: none;
+  background: transparent;
+  border-radius: 14px;
+  text-align: center;
+  font: 16px Arial, sans-serif;
+}
+.registration .details .preview { left: 367px; top: 126px; width: 191px }
+.registration .details strong { position: absolute; top: 348px; left: 230px; width: 465px }
+.registration .details label { left: 249px }
+.registration .details label + label { left: 464px }
+.registration .details input { background: url(/sheets/enrol-mask.webp) -492px -415px }
+.registration .details p { position: absolute; top: 480px; left: 222px; width: 470px; color: #fff4ce; font-size: 13px }

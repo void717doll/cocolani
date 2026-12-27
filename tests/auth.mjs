@@ -67,10 +67,14 @@ test('local sessions persist, rotate and disconnect invalidated sockets', { time
   const username = 'جزيرة'
   assert.equal(await form('username', {u: username}), '<success>true</success>')
   assert.equal(await form('checkusername', {username}), 'result=true')
-  assert.equal(await form('register', {username, password: 'test-password'}), 'response=true&reg=0')
+  const signup = {username, password: 'test-password', look: '2M', face: '0101039'}
+  assert.match(await form('register', {...signup, look: '1F', face: '0103039'}), /Invalid/)
+  assert.equal(await form('register', signup), 'response=true&reg=0')
+  assert.equal(accounts.read(username).face, signup.face)
+  assert.equal(accounts.read(username).onboarded, true)
   const taken = new URLSearchParams(await form('checkusername', {username}))
   assert.match(taken.get('error'), /already exists/)
-  assert.match(await form('plogin', {usr: username, pass: 'test-password'}), /<nm>جزيرة<\/nm>.*<tb>1<\/tb>/)
+  assert.match(await form('plogin', {usr: username, pass: 'test-password'}), /<nm>جزيرة<\/nm>.*<ms>0101039<\/ms>.*<tb>2<\/tb>/)
   assert.equal(await form('plogin', {usr: username, pass: 'incorrect'}), '<data><acct><err></err></acct></data>')
   assert.match(await form('username', {u: '<tag>'}), /^<error>Invalid characters/)
   const credentials = { name: 'mara', password: 'test-password' }

@@ -16,6 +16,7 @@ type Update = {
   frame: number
   equipped: typeof state.equipped
   look: string
+  face: string
   mask: string
   limbs: string
   say?: string
@@ -53,7 +54,7 @@ export function connectGuests(actor: Container, bubble: Texture, render: () => v
     if (guests.get(id) !== pending) return
     if (!guest.actor.parent) layer.addChild(guest.actor)
     guest.actor.position.set(update.x, update.y)
-    guest.dress(update.equipped, update.look, update.mask, update.limbs)
+    guest.dress(update.equipped, update.look, update.mask, update.limbs, update.face)
     guest.pose(update.facing, update.frame)
     if (update.name && !guest.actor.getChildByLabel('name')) {
       const name = new Text({ text: update.name, style: {fontSize: 13, fill: 'white', stroke: {color: 'black', width: 3}} })
@@ -72,7 +73,7 @@ export function connectGuests(actor: Container, bubble: Texture, render: () => v
     if (!room || socket?.readyState !== WebSocket.OPEN) return
     socket.send(JSON.stringify({
       room, x: actor.x, y: actor.y, facing, frame, say,
-      look: state.look, mask: state.mask, limbs: state.limbs, equipped: state.equipped,
+      look: state.look, face: state.face, mask: state.mask, limbs: state.limbs, equipped: state.equipped,
     }))
   }
 

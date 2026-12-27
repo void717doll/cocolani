@@ -1,4 +1,4 @@
-import { validColour } from './src/colours.ts'
+import { validColour, validFace } from './src/colours.ts'
 import { moderate } from './moderation.ts'
 import { randomInt } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
@@ -26,7 +26,8 @@ function cookie(req: IncomingMessage) {
 function parse(text: string) {
   const data = JSON.parse(text)
   if (!data || typeof data !== 'object') return
-  const { room, x, y, facing, frame, look, equipped, say, mask = '', limbs = '' } = data
+  const { room, x, y, facing, frame, look, equipped, say, face = '', mask = '', limbs = '' } = data
+  if (face !== '' && !validFace(look, face)) return
   if (!validColour(mask) || !validColour(limbs)) return
   if (typeof room !== 'string' || !Object.hasOwn(rooms, room)) return
   if (![x, y].every(value => Number.isFinite(value) && value >= 0 && value <= 4096)) return
@@ -42,7 +43,7 @@ function parse(text: string) {
     if (slots.get(item) !== slot) return
     outfit[slot] = item
   }
-  return { room, x, y, facing, frame, look, mask, limbs, equipped: outfit, say: say?.trim() }
+  return { room, x, y, facing, frame, look, face, mask, limbs, equipped: outfit, say: say?.trim() }
 }
 
 type Snapshot = Omit<NonNullable<ReturnType<typeof parse>>, 'say'> & { id: number }
@@ -191,6 +192,8 @@ export function island(server: ViteDevServer | PreviewServer) {
           const fields = new URLSearchParams(body)
           data = {
             name: fields.get(legacy === 'username' ? 'u' : legacy === 'plogin' ? 'usr' : 'username'),
+            look: fields.get('look') ?? undefined,
+            face: fields.get('face') ?? undefined,
             password: fields.get(legacy === 'plogin' ? 'pass' : 'password'),
           }
         } else data = JSON.parse(body)
@@ -239,7 +242,8 @@ export function island(server: ViteDevServer | PreviewServer) {
               return
             }
           }
-          replacement = await accounts.signIn(name, data.password, action === 'register', token)
+          const appearance = data.face === undefined && data.look === undefined ? undefined : {look:data.look, face:data.face}
+          replacement = await accounts.signIn(name, data.password, action === 'register', token, appearance)
         }
       } catch (e) {
         if (!(e instanceof Error) || 'code' in e) return error(500, 'Sign-in unavailable.')
@@ -254,9 +258,9 @@ export function island(server: ViteDevServer | PreviewServer) {
     const name = accounts.session(replacement)
     if (legacy === 'register') res.end('response=true&reg=0')
     else if (legacy === 'plogin' && name) {
-      const { look } = accounts.read(name)
+      const { look, face } = accounts.read(name)
       // names are validated before insertion. this port stores one character per account.
-      res.end('<data><acct><usr><nm>' + name + '</nm><cl></cl><ms></ms><s>' + look[1] +
+      res.end('<data><acct><usr><nm>' + name + '</nm><cl></cl><ms>' + (face ?? '') + '</ms><s>' + look[1] +
         '</s><tb>' + look[0] + '</tb></usr></acct></data>')
     } else res.end(JSON.stringify({ name }))
   })

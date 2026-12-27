@@ -4,6 +4,7 @@ import type { Item } from './items'
 export type GameState = {
   onboarded?: boolean
   look: string
+  face?: string
   mask?: string
   limbs?: string
   coins: number
@@ -96,6 +97,7 @@ export function collect(amount: number) {
 export function changeLook(look: string, mask: string, limbs: string) {
   state.mask = mask
   state.limbs = limbs
+  if (state.look !== look) delete state.face
   state.look = look
   state.onboarded = true
   if (account) sendCommand('look', {look, mask, limbs})
@@ -128,6 +130,6 @@ export function playerKey(base: string) {
 
 export function setAccount(profile: Account | null) {
   account = profile
-  const { look, mask, limbs, coins, owned, equipped, decor, onboarded } = profile ?? load()
-  Object.assign(state, { look, mask, limbs, coins, owned, equipped, decor, onboarded })
+  const { look, face, mask, limbs, coins, owned, equipped, decor, onboarded } = profile ?? load()
+  Object.assign(state, { look, face, mask, limbs, coins, owned, equipped, decor, onboarded })
 }

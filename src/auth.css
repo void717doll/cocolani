@@ -85,7 +85,7 @@ body > main[hidden] { display: none }
   transform-origin: top left;
 }
 .signin[dir=rtl] .join { background-position: -440px -3px }
-.gate button[type=button] {
+.gate button[lang] {
   position: absolute;
   top: 18px;
   right: 25px;

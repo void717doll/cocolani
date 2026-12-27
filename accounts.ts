@@ -1,4 +1,4 @@
-import { validColour } from './src/colours.ts'
+import { validColour, validFace } from './src/colours.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -25,6 +25,8 @@ export function nameError(name: string) {
   if (!playerName.test(name)) return 'Invalid characters in username. Please use only standard characters, no spaces are permitted'
 }
 const inventory = new Map(items.map(item => [item.id, item]))
+
+type Appearance = {look: string, face: string}
 
 type Profile = GameState & {
   onboarded?: boolean
@@ -104,15 +106,22 @@ export function openAccounts(path = process.env.COCOLANI_DB || join(homedir(), '
     }
   }
 
-  async function login(name: string, password: string, create: boolean) {
+  async function login(name: string, password: string, create: boolean, appearance?: Appearance) {
     if (typeof name !== 'string' || !playerName.test(name) || typeof password !== 'string' ||
         password.length < 8 || password.length > 128) throw Error('Use a name of 3–24 letters, digits or underscores and a password of 8–128 characters.')
     const row = db.prepare('SELECT salt, verifier, suspended FROM players WHERE name=?').get(name)
     const salt = row ? String(row.salt) : randomBytes(16).toString('hex')
     const verifier = await derive(password, salt, 64) as Buffer
     if (create) {
+      const profile = fresh()
+      if (appearance) {
+        if (!validFace(appearance.look, appearance.face)) throw Error('Invalid character.')
+        profile.look = appearance.look
+        profile.face = appearance.face
+        profile.onboarded = true
+      }
       const result = db.prepare('INSERT OR IGNORE INTO players(name,salt,verifier,profile) VALUES(?,?,?,?)')
-        .run(name, salt, verifier, JSON.stringify(fresh()))
+        .run(name, salt, verifier, JSON.stringify(profile))
       if (!result.changes) throw Error('Name already in use.')
     } else if (!row || row.suspended || !timingSafeEqual(verifier, row.verifier as Uint8Array)) {
       throw Error('Unable to sign in.')
@@ -140,8 +149,8 @@ export function openAccounts(path = process.env.COCOLANI_DB || join(homedir(), '
     return token
   }
 
-  async function signIn(name: string, password: string, create: boolean, oldToken: string) {
-    const salt = await login(name, password, create)
+  async function signIn(name: string, password: string, create: boolean, oldToken: string, appearance?: Appearance) {
+    const salt = await login(name, password, create, appearance)
     return transaction(() => {
       // credentials and suspension can change while scrypt runs.
       if (!db.prepare('SELECT 1 FROM players WHERE name=? AND salt=? AND suspended=0').get(name, salt)) {
@@ -191,6 +200,7 @@ export function openAccounts(path = process.env.COCOLANI_DB || join(homedir(), '
           if (!validColour(colour)) throw Error('Invalid colour.')
           p[part] = colour
         }
+        if (p.look !== data.look) delete p.face
         p.look = String(data.look)
         p.onboarded = true
       } else if (data.type === 'gem') {
