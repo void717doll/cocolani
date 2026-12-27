@@ -4,74 +4,121 @@ dialog.catalog, dialog.purchase {
   max-width: none;
   max-height: none;
   border: 0;
-  color: #261e09;
-  background: transparent url(/sheets/store.png) -3px -3px no-repeat;
+  color: black;
+  background: transparent url(/sheets/shop.webp) -3px -3px no-repeat;
   font: 12px Arial, sans-serif;
   width: 529px;
   height: 390px;
   overflow: hidden;
   zoom: var(--shop-scale, 1);
 }
-.catalog::backdrop { background: #111b1726 }
-.purchase::backdrop { background: #111b1766 }
+.catalog::backdrop, .purchase::backdrop { background: transparent }
 .catalog h2, .purchase header {
   position: absolute;
   top: 18px;
   left: 22px;
   margin: 0;
+  width: 465px;
   color: white;
-  text-transform: uppercase;
-  font: 12px/17px Arial, sans-serif;
+  font: 12px/14px Arial, sans-serif;
 }
-.catalog output { position: absolute; top: 19px; right: 52px; color: #fff9c9 }
-.catalog select {
-  position: absolute;
-  top: 16px;
-  left: 214px;
-  width: 110px;
-  font: inherit;
-  border: 1px solid #e1dcb1;
-  background: #746537;
-  color: white;
-  border-radius: 6px;
-}
-.catalog button, .purchase button { position: absolute; text-transform: uppercase; line-height: 24px; color: #160e00 }
-.catalog button:enabled:hover, .purchase button:hover { background: #fff9ac4d; border-radius: 8px }
-.catalog button:disabled { background: #71683c70; cursor: default }
-.catalog .close { top: 12px; left: 486px; width: 32px; height: 29px }
-.catalog .prev, .catalog .next { top: 350px; height: 26px; width: 25px; border-radius: 50% }
-.catalog .prev { left: 219px }
-.catalog .next { left: 278px }
-.catalog .page { position: absolute; left: 242px; top: 357px; width: 38px; text-align: center; direction: ltr }
+.catalog button, .purchase button { position: absolute; color: black; font: inherit }
+.catalog .close { top: 15px; left: 491px; width: 25px; height: 26px; transform-origin: top left; transform: scale(.8); background: url(/sheets/shop.webp) -390px -450px }
+.catalog .close:hover { background-position-x: -422px }
+.catalog .close:active { background-position-x: -454px }
+.catalog .prev, .catalog .next { top: 354px; height: 18px; width: 18px; background: url(/sheets/shop.webp) -390px -490px }
+.catalog .prev { left: 222px; transform: rotate(-90deg) }
+.catalog .next { left: 282px; transform: rotate(90deg) }
+.catalog :is(.prev,.next):hover { background-position-x: -414px }
+.catalog .page { position: absolute; left: 236px; top: 356px; width: 51px; text-align: center; direction: ltr; pointer-events: none }
 .catalog-grid {
   position: absolute;
   left: 20px;
   top: 49px;
   display: grid;
   grid-template-columns: repeat(4,114px);
-  gap: 6px 9px;
+  gap: 6.5px 9px;
+  direction: ltr;
 }
-.catalog-grid p { grid-column: 1 / -1; text-align: center; font-size: 16px; margin-top: 125px }
+.catalog-grid p { grid-column: 1 / -1; text-align: center }
 .catalog-item {
   position: relative;
   height: 148px;
-  background: url(/sheets/store.png) -541px -3px no-repeat;
+  background: url(/sheets/shop.webp) -541px -3px no-repeat;
   text-align: center;
 }
 .catalog-item .thumbnail, .purchase .thumbnail {
   position: absolute;
   width: 70px;
   height: 70px;
-  top: 2px;
+  top: 8px;
   left: 22px;
   background-image: url(/sheets/catalog.png);
-  transform: scale(.84);
 }
-.catalog-item span { position: absolute; top: 76px; right: 48px }
-.catalog-item strong { position: absolute; top: 95px; left: 5px; width: 104px; font: 11px/17px Arial, sans-serif }
-.catalog-item button { top: 116px; left: 30px; width: 55px; height: 25px; font-size: 11px }
-dialog.purchase { width: 370px; height: 243px; background-position: -3px -399px }
-.purchase .thumbnail { top: 66px; left: 150px }
-.purchase strong { position: absolute; top: 51px; width: 100%; text-align: center; left: 0 }
-.purchase span { position: absolute; top: 138px; right: 180px }
-.purchase button { top: 162px; left: 158px; width: 54px; height: 25px }
+.catalog-item span, .purchase span {
+  position: absolute;
+  top: 75px;
+  left: 26px;
+  width: 42px;
+  color: #53502e;
+  text-align: center;
+}
+.catalog-item span::after, .purchase span::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 42px;
+  width: 25px;
+  height: 29px;
+  transform-origin: top left;
+  transform: scale(.667);
+  background: url(/sheets/shop.webp) -390px -520px;
+}
+.volcano span::after { background-position-x: -422px }
+.catalog-item strong, .purchase strong { position: absolute; top: 96px; left: 7px; width: 101px; font: 12px/15px Arial, sans-serif; white-space: nowrap }
+.catalog-item button, .purchase button {
+  top: 115px;
+  left: 31px;
+  width: 55px;
+  height: 26px;
+  background: url(/sheets/shop.webp) -390px -410px;
+}
+.catalog-item button:enabled:hover, .purchase button:hover { background-position-x: -452px; color: white }
+.catalog-item button:enabled:active, .purchase button:active { background-position-x: -514px; color: black }
+.catalog-item button:disabled { background-position-x: -576px; cursor: default }
+dialog.purchase { width: 370px; height: 243px; background-position: -3px -399px; transform: translate(5px,-66px) }
+.purchase header { top: 17px; left: 21px; width: 272px }
+.purchase .thumbnail { top: 72px; left: 152px }
+.purchase strong { top: 118px; width: 61px; left: 157px; text-align: center; font-size: 9px; line-height: 10px; white-space: normal }
+.purchase span { top: 138px; left: 153px }
+.purchase button { top: 162px; left: 157px }
+
+dialog.catalog.inventory { width: 333px; height: 345px; background: transparent url(/sheets/atlas-map.webp) -1536px -345px no-repeat }
+.inventory h2 { top: 24px; left: 25px; width: 157px; background: #56391f; font: 13px/17px Arial, sans-serif }
+.inventory .close { top: 16px; left: 309px; background: none; transform: none }
+.inventory-tabs, .inventory .filters { position: absolute; display: flex; top: 16px; left: 207px }
+.inventory-tabs button, .inventory .filters button { position: static; width: 25px; height: 26px }
+.inventory-tabs button:enabled:hover { background: #fff6ad45; border-radius: 50% }
+.inventory .catalog-grid {
+  top: 58px;
+  left: 61px;
+  width: 209px;
+  height: 195px;
+  padding: 10px 0 0 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  grid-template-columns: repeat(3,62px);
+  grid-auto-rows: 61px;
+  gap: 7px 6px;
+}
+.inventory .catalog-item { height: 61px; background-position: -567px -10px }
+.inventory .thumbnail { left: -4px; top: 0; transform: scale(.9) }
+.inventory strong { left: 2px; top: 47px; width: 58px; font: 9px/11px Arial, sans-serif }
+.inventory .catalog-item button { inset: 0; width: 100%; height: 100%; background: transparent; border-radius: 8px }
+.inventory .catalog-item button:hover { background: #f9c33e33 }
+.inventory .catalog-item button[aria-pressed=true] { box-shadow: inset 0 0 0 3px #418433 }
+.inventory .filters { top: 270px; left: 131px; gap: 4px }
+.inventory .filters button { background: url(/sheets/shop.webp) -390px -560px no-repeat; opacity: .6 }
+.inventory .filters button:nth-child(2) { background-position-x: -422px }
+.inventory .filters button:nth-child(3) { background-position-x: -454px }
+.inventory .filters button:is(:hover,[aria-pressed=true]) { opacity: 1 }
