@@ -26,7 +26,7 @@ test('shops stock distinct illustrated items for every slot', () => {
   assert.equal(new Set(items.map(icon)).size, items.length)
   for (const shop of ['market', 'dock', 'grove']) {
     const stock = items.filter(item => item.shop === shop)
-    assert.deepEqual(new Set(stock.map(item => item.slot)), new Set(['hat', 'neck', 'hand', 'decor']))
+    assert.deepEqual(new Set(stock.map(item => item.slot)), new Set(['hat', 'hair', 'hand', 'decor']))
     assert.ok(stock.every(item => Number.isInteger(item.price) && item.price > 0))
   }
 })

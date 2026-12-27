@@ -1,39 +1,41 @@
 body {
   margin: 0;
-  background: #103e42;
-  font: 900 clamp(14px, 1.6vw, 24px) Nunito, sans-serif;
-  color: #452622;
+  background: #112e26;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  font: 14px Arial, sans-serif;
 }
-main { position: relative; height: 100dvh; overflow: hidden; isolation: isolate }
-#world { position: absolute; inset: 0; display: grid; place-items: center; background-size: cover; background-color:#104144; background-blend-mode:multiply; background-position: center }
-canvas { width: min(100vw, 177.778dvh); height: min(100dvh, 56.25vw); cursor: pointer; position: absolute }
-button { cursor: pointer; font: inherit; color: inherit }
-.pill, nav button {
-  position: absolute;
-  background: #fff3cd;
-  border: 3px solid #492923;
-  border-radius: 2em;
-  box-shadow: inset 0 -4px #eaba78, inset 0 3px #fffcea, 0 4px #48211da6;
-  display: flex;
-  align-items: center;
-  gap: .4em;
-  padding: .36em .85em;
-  text-shadow: 0 1px white;
+main {
+  position: relative;
+  width: min(100vw, 154.167dvh);
+  aspect-ratio: 925/600;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #153c2d;
 }
-[hidden] { display: none }
-.pill svg { width: 1.65em; height: 1.65em; margin-left: -.4em }
-#location { top: 1em; left: 1em; padding: .5em 1em }
-#balance, #quest { right: 1em; top: 1em }
-#quest { top: 4.1em }
-#shop { translate: -50% -100%; background: #ffcf54; box-shadow: inset 0 -4px #f18d30, inset 0 3px #fff49a, 0 4px #48211da6 }
-#shop::after { content:''; position:absolute; bottom:-.46em; left:46%; width:.66em; height:.66em; rotate:45deg; background:#f18d30; border:solid #492923; border-width:0 3px 3px 0 }
-nav { position: absolute; bottom: 1em; left: 50%; translate:-50%; display:flex; gap:.75em }
-nav button { position: relative; font-size:.86em; flex-direction:column; width:4.6em; gap:0; padding:.2em .4em .35em; border-radius:1.35em }
-nav svg { width:3em; height:3em; margin-top:-.65em }
-nav button:hover, .pill:is(button):hover { transform:translateY(-3px) }
-nav button:active, .pill:is(button):active { transform:translateY(2px) }
-#notice { left:50%; translate:-50%; top:1em; max-width:60%; font-size:.9em }
-@media(max-aspect-ratio: 5/4) {
-  #notice { top:auto; bottom:7em; width:max-content; max-width:92% }
-  #shop { font-size: 12px }
+canvas, #world { position: absolute; inset: 0; width: 100%; height: 100% }
+canvas { touch-action: none }
+button { font: inherit; cursor: pointer; padding: 0; background: transparent; border: none }
+nav button, #balance, #location, form, #notice, #bubble, #hint { position: absolute; font-size: 1.45cqw }
+nav button { translate: -50% -50%; width: 3.7%; height: 5.6%; border-radius: 50% }
+nav button:hover, #balance:hover { background: #ffde5840 }
+#balance { right: 6.1%; width: 8.2%; top: 90.8%; height: 2.6%; background: #d5ddc6; border-radius: 1em }
+#location { top: 90.7%; left: 4.9%; width: 13%; text-align: center; color: #332312; font-size: 1.35cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+form { left: 31%; top: 89.8%; width: 38%; height: 3.4%; display: flex }
+form input { width: 85%; border: none; background: transparent; color: white; font: inherit }
+form button { width: 15% }
+#notice, #bubble, #hint {
+  color: #201909;
+  border: 2px solid #40290f;
+  border-radius: .65em;
+  background: #fff4cb;
+  padding: .45em .8em;
+  translate: -50% -100%;
+  max-width: 40%;
+  overflow-wrap: anywhere;
 }
+#notice { left: 50%; top: 20% }
+#bubble, #hint { pointer-events: none; text-align: center }
+#bubble { background: white }
+#hint { font-size: 1.3cqw; white-space: nowrap }

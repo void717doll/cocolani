@@ -1,0 +1,901 @@
+{
+  "home_tribe1_exterior": {
+    "name": "Yeknom village homes",
+    "spawn": [
+      453,
+      447
+    ],
+    "exits": {
+      "1": "jungle_village",
+      "2": "home_tribe1_interior",
+      "3": "home_tribe1_interior",
+      "4": "home_tribe1_interior"
+    },
+    "front": true,
+    "entries": {}
+  },
+  "home_tribe1_interior": {
+    "name": "Yeknom home",
+    "spawn": [
+      287,
+      200
+    ],
+    "exits": {
+      "1": "home_tribe1_exterior"
+    },
+    "front": false,
+    "entries": {}
+  },
+  "home_tribe2_exterior": {
+    "name": "Huhu village homes",
+    "spawn": [
+      430,
+      434
+    ],
+    "exits": {
+      "1": "volcano_village",
+      "2": "home_tribe2_interior",
+      "3": "home_tribe2_interior",
+      "4": "home_tribe2_interior"
+    },
+    "front": false,
+    "entries": {}
+  },
+  "home_tribe2_interior": {
+    "name": "Huhu home",
+    "spawn": [
+      298,
+      187
+    ],
+    "exits": {
+      "1": "home_tribe2_exterior"
+    },
+    "front": false,
+    "entries": {}
+  },
+  "jungle1": {
+    "name": "Jungle",
+    "spawn": [
+      372,
+      449
+    ],
+    "exits": {
+      "1": "jungle_path4",
+      "2": "jungle_path1",
+      "3": "jungle_temple_corridor2",
+      "4": "jungle_lighthouse",
+      "5": "jungle_path5"
+    },
+    "front": true,
+    "entries": {
+      "jungle_path4": [
+        377,
+        250
+      ],
+      "jungle_path1": [
+        747,
+        171
+      ],
+      "jungle_temple_corridor2": [
+        618,
+        426
+      ],
+      "jungle_path5": [
+        79,
+        348
+      ]
+    }
+  },
+  "jungle2": {
+    "name": "Jungle Room 2",
+    "spawn": [
+      646,
+      430
+    ],
+    "exits": {
+      "1": "jungle_path4",
+      "2": "jungle_temple",
+      "3": "jungle_path3"
+    },
+    "front": true,
+    "entries": {
+      "jungle_temple": [
+        290,
+        212
+      ],
+      "jungle_path3": [
+        278,
+        466
+      ]
+    }
+  },
+  "jungle3": {
+    "name": "Jungle Bridge",
+    "spawn": [
+      95,
+      358
+    ],
+    "exits": {
+      "1": "jungle_path1",
+      "2": "noman_midbridge"
+    },
+    "front": true,
+    "entries": {
+      "jungle_path1": [
+        95,
+        358
+      ],
+      "noman_midbridge": [
+        764,
+        174
+      ]
+    }
+  },
+  "jungle_furniturestore": {
+    "name": "Jungle Furniture",
+    "spawn": [
+      551,
+      374
+    ],
+    "exits": {
+      "1": "jungle_village"
+    },
+    "front": true,
+    "entries": {}
+  },
+  "jungle_leisure": {
+    "name": "Jungle Swimming",
+    "spawn": [
+      133,
+      156
+    ],
+    "exits": {
+      "1": "jungle_turn",
+      "2": "jungle_path6",
+      "3": "jungle_village"
+    },
+    "front": true,
+    "entries": {
+      "jungle_path6": [
+        829,
+        386
+      ],
+      "jungle_village": [
+        553,
+        452
+      ]
+    }
+  },
+  "jungle_leisure_outlet": {
+    "name": "Jungle Leisure Outlet",
+    "spawn": [
+      294,
+      211
+    ],
+    "exits": {
+      "1": "jungle_village"
+    },
+    "front": false,
+    "entries": {
+      "jungle_village": [
+        294,
+        211,
+        100
+      ]
+    }
+  },
+  "jungle_lighthouse": {
+    "name": "Jungle Lighthouse",
+    "spawn": [
+      529,
+      66
+    ],
+    "exits": {
+      "1": "jungle1",
+      "2": "jungle_path5",
+      "3": "jungle_village"
+    },
+    "front": true,
+    "entries": {
+      "jungle_village": [
+        87,
+        438
+      ],
+      "jungle_path5": [
+        80,
+        168
+      ]
+    }
+  },
+  "jungle_path1": {
+    "name": "Jungle Pathway 1",
+    "spawn": [
+      793,
+      368
+    ],
+    "exits": {
+      "1": "jungle1",
+      "2": "jungle_path2",
+      "3": "jungle3"
+    },
+    "front": true,
+    "entries": {
+      "jungle1": [
+        106,
+        195
+      ],
+      "jungle_path2": [
+        309,
+        442
+      ]
+    }
+  },
+  "jungle_path2": {
+    "name": "Jungle Pathway 2",
+    "spawn": [
+      263,
+      56
+    ],
+    "exits": {
+      "1": "jungle_path1"
+    },
+    "front": true,
+    "entries": {}
+  },
+  "jungle_path3": {
+    "name": "Jungle Pathway 3",
+    "spawn": [
+      439,
+      446
+    ],
+    "exits": {
+      "1": "jungle2",
+      "2": "jungle_path5"
+    },
+    "front": false,
+    "entries": {
+      "jungle2": [
+        570,
+        58
+      ]
+    }
+  },
+  "jungle_path4": {
+    "name": "Jungle Pathway 4",
+    "spawn": [
+      638,
+      441
+    ],
+    "exits": {
+      "1": "jungle2",
+      "2": "jungle1"
+    },
+    "front": true,
+    "entries": {
+      "jungle2": [
+        297,
+        85
+      ]
+    }
+  },
+  "jungle_path5": {
+    "name": "Jungle Pathway 5",
+    "spawn": [
+      561,
+      462
+    ],
+    "exits": {
+      "1": "jungle_path3",
+      "2": "jungle_path6",
+      "3": "jungle1",
+      "4": "jungle_lighthouse"
+    },
+    "front": true,
+    "entries": {
+      "jungle_path3": [
+        286,
+        69
+      ],
+      "jungle_path6": [
+        84,
+        298
+      ],
+      "jungle1": [
+        799,
+        285
+      ]
+    }
+  },
+  "jungle_path6": {
+    "name": "Jungle Pathway 6",
+    "spawn": [
+      822,
+      251
+    ],
+    "exits": {
+      "1": "jungle_leisure",
+      "2": "jungle_path5"
+    },
+    "front": true,
+    "entries": {
+      "jungle_leisure": [
+        92,
+        446
+      ]
+    }
+  },
+  "jungle_temple": {
+    "name": "Jungle Temple",
+    "spawn": [
+      766,
+      458
+    ],
+    "exits": {
+      "1": "jungle2",
+      "2": "jungle_temple_corridor1"
+    },
+    "front": true,
+    "entries": {
+      "jungle_temple_corridor1": [
+        129,
+        115
+      ]
+    }
+  },
+  "jungle_temple_corridor1": {
+    "name": "Jungle Corridor 1",
+    "spawn": [
+      125,
+      344
+    ],
+    "exits": {
+      "1": "jungle_temple",
+      "2": "jungle_temple_corridor3"
+    },
+    "front": true,
+    "entries": {
+      "jungle_temple_corridor3": [
+        770,
+        334
+      ]
+    }
+  },
+  "jungle_temple_corridor2": {
+    "name": "Jungle Corridor 2",
+    "spawn": [
+      566,
+      281
+    ],
+    "exits": {
+      "1": "jungle_temple_corridor4",
+      "2": "jungle1"
+    },
+    "front": false,
+    "entries": {
+      "jungle_temple_corridor4": [
+        84,
+        422
+      ]
+    }
+  },
+  "jungle_temple_corridor3": {
+    "name": "Jungle Corridor 3",
+    "spawn": [
+      231,
+      243
+    ],
+    "exits": {
+      "1": "jungle_temple_corridor1"
+    },
+    "front": true,
+    "entries": {
+      "jungle_temple_corridor4": [
+        683,
+        236
+      ]
+    }
+  },
+  "jungle_temple_corridor4": {
+    "name": "Jungle Corridor 4",
+    "spawn": [
+      212,
+      157
+    ],
+    "exits": {
+      "1": "jungle_temple_corridor3",
+      "2": "jungle_temple_corridor2"
+    },
+    "front": true,
+    "entries": {
+      "jungle_temple_corridor2": [
+        821,
+        436
+      ]
+    }
+  },
+  "jungle_turn": {
+    "name": "Jungle Turn",
+    "spawn": [
+      594,
+      69
+    ],
+    "exits": {
+      "1": "jungle_leisure",
+      "2": "jungle_village",
+      "3": "noman_summerbeach"
+    },
+    "front": true,
+    "entries": {
+      "jungle_leisure": [
+        594,
+        69
+      ],
+      "noman_summerbeach": [
+        129,
+        414
+      ]
+    }
+  },
+  "jungle_village": {
+    "name": "Jungle Centre",
+    "spawn": [
+      800,
+      452
+    ],
+    "exits": {
+      "1": "jungle_lighthouse",
+      "2": "jungle_furniturestore",
+      "3": "jungle_turn",
+      "4": "jungle_leisure",
+      "5": "jungle_leisure_outlet"
+    },
+    "front": true,
+    "entries": {
+      "jungle_lighthouse": [
+        1700,
+        456,
+        940
+      ],
+      "jungle_furniturestore": [
+        485,
+        261,
+        300
+      ],
+      "jungle_turn": [
+        86,
+        446,
+        0
+      ],
+      "jungle_leisure": [
+        272,
+        322,
+        0
+      ],
+      "jungle_leisure_outlet": [
+        952,
+        213,
+        400
+      ]
+    }
+  },
+  "mbc_marbles": {
+    "name": "Marbles arena",
+    "spawn": [
+      450,
+      300
+    ],
+    "exits": {
+      "1": "noman_summerbeach"
+    },
+    "front": false,
+    "entries": {}
+  },
+  "noman_marbles": {
+    "name": "Marbles Game",
+    "spawn": [
+      450,
+      300
+    ],
+    "exits": {
+      "1": "noman_summerbeach"
+    },
+    "front": false,
+    "entries": {}
+  },
+  "noman_midbridge": {
+    "name": "Battle Zone1",
+    "spawn": [
+      804,
+      368
+    ],
+    "exits": {
+      "1": "jungle3",
+      "2": "volcano_bridge"
+    },
+    "front": true,
+    "entries": {
+      "volcano_bridge": [
+        804,
+        368
+      ],
+      "jungle3": [
+        118,
+        372
+      ],
+      "noman_midbridge": [
+        459,
+        240
+      ]
+    }
+  },
+  "noman_summerbeach": {
+    "name": "Summer Beach",
+    "spawn": [
+      122,
+      326
+    ],
+    "exits": {
+      "1": "jungle_turn",
+      "2": "volcano_path2",
+      "3": "noman_marbles"
+    },
+    "front": true,
+    "entries": {
+      "noman_marbles": [
+        1268,
+        183,
+        500
+      ]
+    }
+  },
+  "tutorial_island": {
+    "name": "Tutorial Island1",
+    "spawn": [
+      499,
+      254
+    ],
+    "exits": {},
+    "front": false,
+    "entries": {}
+  },
+  "volcano_bridge": {
+    "name": "Volcano Bridge",
+    "spawn": [
+      785,
+      358
+    ],
+    "exits": {
+      "1": "noman_midbridge",
+      "2": "volcano_path2"
+    },
+    "front": true,
+    "entries": {
+      "noman_midbridge": [
+        102,
+        138
+      ]
+    }
+  },
+  "volcano_furniture": {
+    "name": "Volcano Furniture",
+    "spawn": [
+      725,
+      394
+    ],
+    "exits": {
+      "1": "volcano_village"
+    },
+    "front": false,
+    "entries": {}
+  },
+  "volcano_junkyard1": {
+    "name": "Volcano Junkyard 1",
+    "spawn": [
+      118,
+      417
+    ],
+    "exits": {
+      "1": "volcano_junkyard2"
+    },
+    "front": true,
+    "entries": {}
+  },
+  "volcano_junkyard2": {
+    "name": "Volcano Junkyard 2",
+    "spawn": [
+      92,
+      187
+    ],
+    "exits": {
+      "1": "volcano_leisure",
+      "2": "volcano_junkyard1",
+      "3": "volcano_tunnel1"
+    },
+    "front": false,
+    "entries": {
+      "volcano_tunnel1": [
+        772,
+        388
+      ],
+      "volcano_junkyard1": [
+        342,
+        155
+      ]
+    }
+  },
+  "volcano_leisure": {
+    "name": "Volcano Leisure",
+    "spawn": [
+      114,
+      442
+    ],
+    "exits": {
+      "1": "volcano_village",
+      "2": "volcano_junkyard2"
+    },
+    "front": true,
+    "entries": {
+      "volcano_junkyard2": [
+        829,
+        194
+      ]
+    }
+  },
+  "volcano_mountain1": {
+    "name": "Volcano Mountain 1",
+    "spawn": [
+      198,
+      375
+    ],
+    "exits": {
+      "1": "volcano_tunnel4",
+      "2": "volcano_mountain2"
+    },
+    "front": false,
+    "entries": {
+      "volcano_mountain2": [
+        838,
+        170
+      ]
+    }
+  },
+  "volcano_mountain2": {
+    "name": "Volcano Mountain 2",
+    "spawn": [
+      132,
+      462
+    ],
+    "exits": {
+      "1": "volcano_mountain1",
+      "2": "volcano_mountain3"
+    },
+    "front": false,
+    "entries": {
+      "volcano_mountain3": [
+        684,
+        180
+      ]
+    }
+  },
+  "volcano_mountain3": {
+    "name": "Volcano Mountain 3",
+    "spawn": [
+      212,
+      278
+    ],
+    "exits": {
+      "1": "volcano_mountain2",
+      "2": "volcano_mountain4"
+    },
+    "front": false,
+    "entries": {
+      "volcano_mountain4": [
+        774,
+        324
+      ]
+    }
+  },
+  "volcano_mountain4": {
+    "name": "Volcano Mountain 4",
+    "spawn": [
+      106,
+      427
+    ],
+    "exits": {
+      "1": "volcano_mountain3",
+      "2": "volcano_mountain5"
+    },
+    "front": false,
+    "entries": {
+      "volcano_mountain5": [
+        799,
+        127
+      ]
+    }
+  },
+  "volcano_mountain5": {
+    "name": "Volcano Mountain 5",
+    "spawn": [
+      148,
+      422
+    ],
+    "exits": {
+      "1": "volcano_mountain4"
+    },
+    "front": false,
+    "entries": {}
+  },
+  "volcano_path1": {
+    "name": "Volcano Pathway 1",
+    "spawn": [
+      195,
+      421
+    ],
+    "exits": {
+      "1": "volcano_path2",
+      "2": "volcano_village"
+    },
+    "front": true,
+    "entries": {
+      "volcano_village": [
+        595,
+        101
+      ]
+    }
+  },
+  "volcano_path2": {
+    "name": "Volcano Pathway 2",
+    "spawn": [
+      114,
+      433
+    ],
+    "exits": {
+      "1": "volcano_bridge",
+      "2": "volcano_path1",
+      "3": "noman_summerbeach"
+    },
+    "front": true,
+    "entries": {
+      "volcano_path1": [
+        314,
+        130
+      ],
+      "noman_summerbeach": [
+        775,
+        465
+      ]
+    }
+  },
+  "volcano_temple1": {
+    "name": "Volcano Temple 1",
+    "spawn": [
+      182,
+      391
+    ],
+    "exits": {
+      "1": "volcano_temple2",
+      "2": "volcano_tunnel4"
+    },
+    "front": false,
+    "entries": {
+      "volcano_temple2": [
+        327,
+        233
+      ]
+    }
+  },
+  "volcano_temple2": {
+    "name": "Volcano Temple 2",
+    "spawn": [
+      672,
+      427
+    ],
+    "exits": {
+      "1": "volcano_temple1"
+    },
+    "front": true,
+    "entries": {}
+  },
+  "volcano_tunnel1": {
+    "name": "Volcano Tunnel 1",
+    "spawn": [
+      82,
+      411
+    ],
+    "exits": {
+      "1": "volcano_junkyard2",
+      "2": "volcano_tunnel2"
+    },
+    "front": true,
+    "entries": {
+      "volcano_tunnel2": [
+        670,
+        253
+      ]
+    }
+  },
+  "volcano_tunnel2": {
+    "name": "Volcano Tunnel 2",
+    "spawn": [
+      126,
+      464
+    ],
+    "exits": {
+      "1": "volcano_tunnel1",
+      "2": "volcano_tunnel3"
+    },
+    "front": true,
+    "entries": {
+      "volcano_tunnel3": [
+        824,
+        218
+      ]
+    }
+  },
+  "volcano_tunnel3": {
+    "name": "Volcano Tunnel 3",
+    "spawn": [
+      142,
+      441
+    ],
+    "exits": {
+      "1": "volcano_tunnel2",
+      "2": "volcano_tunnel4"
+    },
+    "front": false,
+    "entries": {
+      "volcano_tunnel4": [
+        829,
+        204
+      ]
+    }
+  },
+  "volcano_tunnel4": {
+    "name": "Volcano Tunnel 4",
+    "spawn": [
+      108,
+      427
+    ],
+    "exits": {
+      "1": "volcano_tunnel3",
+      "2": "volcano_temple1",
+      "3": "volcano_mountain1"
+    },
+    "front": true,
+    "entries": {
+      "volcano_temple1": [
+        435,
+        140
+      ],
+      "volcano_mountain1": [
+        819,
+        401
+      ]
+    }
+  },
+  "volcano_village": {
+    "name": "Volcano Centre",
+    "spawn": [
+      1001,
+      433
+    ],
+    "exits": {
+      "1": "volcano_path1",
+      "2": "volcano_leisure",
+      "3": "volcano_furniture"
+    },
+    "front": true,
+    "entries": {
+      "volcano_leisure": [
+        1623,
+        443,
+        920
+      ],
+      "volcano_furniture": [
+        201,
+        368,
+        0
+      ]
+    }
+  }
+}

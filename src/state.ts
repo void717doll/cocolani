@@ -3,11 +3,11 @@ import type { Item } from './items'
 type GameState = {
   coins: number
   owned: string[]
-  equipped: Partial<Record<'hat' | 'hand' | 'neck', string>>
+  equipped: Partial<Record<'hat' | 'hand' | 'hair', string>>
   decor: { id: string, x: number, y: number }[]
 }
 
-const key = 'island.save.v1'
+const key = 'cocolani.save.v1'
 
 function load(): GameState {
   const game: GameState = { coins: 500, owned: [], equipped: {}, decor: [] }
@@ -18,7 +18,7 @@ function load(): GameState {
     if (Array.isArray(saved.owned)) {
       game.owned = saved.owned.filter((id: unknown) => typeof id === 'string')
     }
-    for (const slot of ['hat', 'hand', 'neck'] as const) {
+    for (const slot of ['hat', 'hand', 'hair'] as const) {
       const id = saved.equipped?.[slot]
       if (game.owned.includes(id)) game.equipped[slot] = id
     }

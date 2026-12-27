@@ -3,9 +3,9 @@ import { buy, equip, remove, state } from './state'
 import './catalog.css'
 
 const shops: Record<string, string> = {
-  market: 'Palm Boutique',
-  dock: 'Pier Supplies',
-  grove: 'Canopy Crafts',
+  market: 'Jungle market',
+  dock: 'Volcano market',
+  grove: 'Island traders',
 }
 
 export function catalog(shop: string | null, refresh: () => void, placeDecor: (item: Item) => void) {
@@ -21,7 +21,7 @@ export function catalog(shop: string | null, refresh: () => void, placeDecor: (i
       <select aria-label="Item type">
         <option value="">All items</option>
         <option value="hat">Hats</option>
-        <option value="neck">Necklaces</option>
+        <option value="hair">Hair</option>
         <option value="hand">Handhelds</option>
         <option value="decor">Decor</option>
       </select>

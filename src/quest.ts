@@ -1,6 +1,6 @@
 import { collect } from './state.ts'
 
-const key = 'island.shells.v1'
+const key = 'cocolani.gems.v1'
 const goal = 9
 let day = ''
 let count = 0

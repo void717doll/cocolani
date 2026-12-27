@@ -81,10 +81,9 @@ dialog.catalog {
   font-size: 15px;
   line-height: 1.15;
 }
-.catalog-item svg { width: 76px; height: 76px }
+.catalog-item .thumbnail { width: 70px; height: 70px; background-image: url(/sheets/catalog.png) }
 .catalog-item span { max-width: 145px; margin-bottom: auto }
 .catalog-item button { width: min(100%, 145px); padding-inline: 3px }
 @media (max-height: 440px) {
   .catalog[open] { gap: 4px; padding: 8px }
-  .catalog-item svg { width: 48px; height: 48px }
 }

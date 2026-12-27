@@ -1,107 +1,172 @@
 export type Item = {
   id: string
   name: string
-  slot: 'hat' | 'hand' | 'neck' | 'decor'
+  slot: 'hat' | 'hand' | 'hair' | 'decor'
   price: number
   shop: string
 }
 
-const palettes = [
-  ['mango', '#ffc043', '#ed6941', '#fff4ac'],
-  ['lagoon', '#46d6cc', '#3673ae', '#bcfff1'],
-  ['orchid', '#fa86a1', '#9953a0', '#ffdfdb'],
-] as const
+export const items: Item[] = [
+  { id: 'obj19', name: 'captain hat', slot: 'hat', price: 46, shop: 'market' },
+  { id: 'obj400', name: 'viking horns', slot: 'hat', price: 10, shop: 'dock' },
+  { id: 'obj403', name: 'pink tiara', slot: 'hat', price: 22, shop: 'grove' },
+  { id: 'obj404', name: 'leaf wreath', slot: 'hat', price: 26, shop: 'market' },
+  { id: 'obj406', name: 'sailor cap', slot: 'hat', price: 34, shop: 'dock' },
+  { id: 'obj407', name: 'sun hat', slot: 'hat', price: 38, shop: 'grove' },
+  { id: 'obj409', name: 'pirate hat', slot: 'hat', price: 46, shop: 'market' },
+  { id: 'obj410', name: 'flower crown', slot: 'hat', price: 10, shop: 'dock' },
+  { id: 'obj411', name: 'royal crown', slot: 'hat', price: 14, shop: 'grove' },
+  { id: 'obj412', name: 'green cap', slot: 'hat', price: 18, shop: 'market' },
+  { id: 'obj413', name: 'chef hat', slot: 'hat', price: 22, shop: 'dock' },
+  { id: 'obj414', name: 'red tiara', slot: 'hat', price: 26, shop: 'grove' },
+  { id: 'obj415', name: 'feather crown', slot: 'hat', price: 30, shop: 'market' },
+  { id: 'obj416', name: 'carnival mask', slot: 'hat', price: 34, shop: 'dock' },
+  { id: 'obj417', name: 'fez', slot: 'hat', price: 38, shop: 'grove' },
+  { id: 'obj418', name: 'flame horns', slot: 'hat', price: 42, shop: 'market' },
+  { id: 'obj419', name: 'red helmet', slot: 'hat', price: 46, shop: 'dock' },
+  { id: 'obj420', name: 'gold ears', slot: 'hat', price: 10, shop: 'grove' },
+  { id: 'obj421', name: 'headband', slot: 'hat', price: 14, shop: 'market' },
+  { id: 'obj422', name: 'blue helmet', slot: 'hat', price: 18, shop: 'dock' },
+  { id: 'obj423', name: 'rose turban', slot: 'hat', price: 22, shop: 'grove' },
+  { id: 'obj424', name: 'turquoise crown', slot: 'hat', price: 26, shop: 'market' },
+  { id: 'obj425', name: 'explorer hat', slot: 'hat', price: 30, shop: 'dock' },
+  { id: 'obj426', name: 'star charm', slot: 'hat', price: 34, shop: 'grove' },
+  { id: 'obj427', name: 'skull mask', slot: 'hat', price: 38, shop: 'market' },
+  { id: 'obj428', name: 'leaf crown', slot: 'hat', price: 42, shop: 'dock' },
+  { id: 'obj429', name: 'sunrise cap', slot: 'hat', price: 46, shop: 'grove' },
+  { id: 'obj430', name: 'blue turban', slot: 'hat', price: 10, shop: 'market' },
+  { id: 'obj431', name: 'blue feathers', slot: 'hat', price: 14, shop: 'dock' },
+  { id: 'obj432', name: 'shell band', slot: 'hat', price: 18, shop: 'grove' },
+  { id: 'obj433', name: 'ram horns', slot: 'hat', price: 22, shop: 'market' },
+  { id: 'obj434', name: 'plum cap', slot: 'hat', price: 26, shop: 'dock' },
+  { id: 'obj435', name: 'gold helmet', slot: 'hat', price: 30, shop: 'grove' },
+  { id: 'obj436', name: 'straw hat', slot: 'hat', price: 34, shop: 'market' },
+  { id: 'obj437', name: 'blue top hat', slot: 'hat', price: 38, shop: 'dock' },
+  { id: 'obj438', name: 'sand hat', slot: 'hat', price: 42, shop: 'grove' },
+  { id: 'obj439', name: 'holly wreath', slot: 'hat', price: 46, shop: 'market' },
+  { id: 'obj440', name: 'berry band', slot: 'hat', price: 10, shop: 'dock' },
+  { id: 'obj441', name: 'lime cap', slot: 'hat', price: 14, shop: 'grove' },
+  { id: 'obj442', name: 'sky cap', slot: 'hat', price: 18, shop: 'market' },
+  { id: 'obj443', name: 'pink straw hat', slot: 'hat', price: 22, shop: 'dock' },
+  { id: 'obj444', name: 'striped crown', slot: 'hat', price: 26, shop: 'grove' },
+  { id: 'obj445', name: 'ivory hood', slot: 'hat', price: 30, shop: 'market' },
+  { id: 'obj446', name: 'white turban', slot: 'hat', price: 34, shop: 'dock' },
+  { id: 'obj447', name: 'gold top hat', slot: 'hat', price: 38, shop: 'grove' },
+  { id: 'obj448', name: 'winged crown', slot: 'hat', price: 42, shop: 'market' },
+  { id: 'obj500', name: 'gold quiff', slot: 'hair', price: 10, shop: 'market' },
+  { id: 'obj501', name: 'blonde bun', slot: 'hair', price: 14, shop: 'dock' },
+  { id: 'obj502', name: 'pineapple', slot: 'hair', price: 18, shop: 'grove' },
+  { id: 'obj503', name: 'blonde locks', slot: 'hair', price: 22, shop: 'market' },
+  { id: 'obj504', name: 'black curls', slot: 'hair', price: 26, shop: 'dock' },
+  { id: 'obj505', name: 'blue spikes', slot: 'hair', price: 30, shop: 'grove' },
+  { id: 'obj506', name: 'black spikes', slot: 'hair', price: 34, shop: 'market' },
+  { id: 'obj507', name: 'red bob', slot: 'hair', price: 38, shop: 'dock' },
+  { id: 'obj508', name: 'gold bob', slot: 'hair', price: 42, shop: 'grove' },
+  { id: 'obj509', name: 'sunshine fringe', slot: 'hair', price: 46, shop: 'market' },
+  { id: 'obj700', name: 'pink key', slot: 'hand', price: 10, shop: 'market' },
+  { id: 'obj701', name: 'torch', slot: 'hand', price: 14, shop: 'dock' },
+  { id: 'obj702', name: 'wooden spoon', slot: 'hand', price: 18, shop: 'grove' },
+  { id: 'obj703', name: 'green comb', slot: 'hand', price: 22, shop: 'market' },
+  { id: 'obj704', name: 'purple comb', slot: 'hand', price: 26, shop: 'dock' },
+  { id: 'obj705', name: 'beach ball', slot: 'hand', price: 30, shop: 'grove' },
+  { id: 'obj706', name: 'net', slot: 'hand', price: 34, shop: 'market' },
+  { id: 'obj707', name: 'emerald', slot: 'hand', price: 38, shop: 'dock' },
+  { id: 'obj708', name: 'ruby', slot: 'hand', price: 42, shop: 'grove' },
+  { id: 'obj709', name: 'red key', slot: 'hand', price: 46, shop: 'market' },
+  { id: 'obj710', name: 'blue spatula', slot: 'hand', price: 10, shop: 'dock' },
+  { id: 'obj711', name: 'coconut', slot: 'hand', price: 14, shop: 'grove' },
+  { id: 'obj712', name: 'sun shield', slot: 'hand', price: 18, shop: 'market' },
+  { id: 'obj713', name: 'fire shield', slot: 'hand', price: 22, shop: 'dock' },
+  { id: 'obj741', name: 'twig', slot: 'hand', price: 14, shop: 'grove' },
+  { id: 'obj742', name: 'paintbrush', slot: 'hand', price: 18, shop: 'market' },
+  { id: 'obj750', name: 'gold balloon', slot: 'hand', price: 10, shop: 'dock' },
+  { id: 'obj751', name: 'blue balloon', slot: 'hand', price: 14, shop: 'grove' },
+  { id: 'obj752', name: 'green balloon', slot: 'hand', price: 18, shop: 'market' },
+  { id: 'obj753', name: 'pink balloon', slot: 'hand', price: 22, shop: 'dock' },
+  { id: 'obj754', name: 'red balloon', slot: 'hand', price: 26, shop: 'grove' },
+  { id: 'obj755', name: 'purple balloon', slot: 'hand', price: 30, shop: 'market' },
+  { id: 'obj756', name: 'flower balloon', slot: 'hand', price: 34, shop: 'dock' },
+  { id: 'obj757', name: 'jade bag', slot: 'hand', price: 38, shop: 'grove' },
+  { id: 'obj758', name: 'lime bag', slot: 'hand', price: 42, shop: 'market' },
+  { id: 'obj759', name: 'red bag', slot: 'hand', price: 46, shop: 'dock' },
+  { id: 'obj1001', name: 'round mirror', slot: 'decor', price: 14, shop: 'market' },
+  { id: 'obj1007', name: 'potted palm', slot: 'decor', price: 38, shop: 'dock' },
+  { id: 'obj1008', name: 'wooden chair', slot: 'decor', price: 42, shop: 'grove' },
+  { id: 'obj1009', name: 'gold chair', slot: 'decor', price: 46, shop: 'market' },
+  { id: 'obj1010', name: 'television', slot: 'decor', price: 10, shop: 'dock' },
+  { id: 'obj1011', name: 'bamboo tv', slot: 'decor', price: 14, shop: 'grove' },
+  { id: 'obj1012', name: 'driftwood sofa', slot: 'decor', price: 18, shop: 'market' },
+  { id: 'obj1013', name: 'bamboo sofa', slot: 'decor', price: 22, shop: 'dock' },
+  { id: 'obj1014', name: 'carved post', slot: 'decor', price: 26, shop: 'grove' },
+  { id: 'obj1015', name: 'clay vase', slot: 'decor', price: 30, shop: 'market' },
+  { id: 'obj1016', name: 'stone table', slot: 'decor', price: 34, shop: 'dock' },
+  { id: 'obj1017', name: 'pizza table', slot: 'decor', price: 38, shop: 'grove' },
+  { id: 'obj1018', name: 'tree trunk', slot: 'decor', price: 42, shop: 'market' },
+  { id: 'obj1019', name: 'aquarium', slot: 'decor', price: 46, shop: 'dock' },
+  { id: 'obj1020', name: 'black fence', slot: 'decor', price: 10, shop: 'grove' },
+  { id: 'obj1021', name: 'bamboo fence', slot: 'decor', price: 14, shop: 'market' },
+  { id: 'obj1022', name: 'bookshelf', slot: 'decor', price: 18, shop: 'dock' },
+  { id: 'obj1023', name: 'cabinet', slot: 'decor', price: 22, shop: 'grove' },
+  { id: 'obj1024', name: 'slate fence', slot: 'decor', price: 26, shop: 'market' },
+  { id: 'obj1025', name: 'red fence', slot: 'decor', price: 30, shop: 'dock' },
+  { id: 'obj1026', name: 'drum', slot: 'decor', price: 34, shop: 'grove' },
+  { id: 'obj1027', name: 'red drum', slot: 'decor', price: 38, shop: 'market' },
+  { id: 'obj1028', name: 'armchair', slot: 'decor', price: 42, shop: 'dock' },
+  { id: 'obj1029', name: 'red armchair', slot: 'decor', price: 46, shop: 'grove' },
+  { id: 'obj1030', name: 'stone drawers', slot: 'decor', price: 10, shop: 'market' },
+  { id: 'obj1031', name: 'red drawers', slot: 'decor', price: 14, shop: 'dock' },
+  { id: 'obj1032', name: 'stone sofa', slot: 'decor', price: 18, shop: 'grove' },
+  { id: 'obj1033', name: 'red sofa', slot: 'decor', price: 22, shop: 'market' },
+  { id: 'obj1034', name: 'barrel', slot: 'decor', price: 26, shop: 'dock' },
+  { id: 'obj1035', name: 'display case', slot: 'decor', price: 30, shop: 'grove' },
+  { id: 'obj1036', name: 'crystal ball', slot: 'decor', price: 34, shop: 'market' },
+  { id: 'obj1037', name: 'lava lamp', slot: 'decor', price: 38, shop: 'dock' },
+  { id: 'obj1038', name: 'sun rug', slot: 'decor', price: 42, shop: 'grove' },
+  { id: 'obj1039', name: 'diamond rug', slot: 'decor', price: 46, shop: 'market' },
+  { id: 'obj1040', name: 'round table', slot: 'decor', price: 10, shop: 'dock' },
+  { id: 'obj1041', name: 'red table', slot: 'decor', price: 14, shop: 'grove' },
+  { id: 'obj1042', name: 'floor lamp', slot: 'decor', price: 18, shop: 'market' },
+  { id: 'obj1043', name: 'plasma tv', slot: 'decor', price: 22, shop: 'dock' },
+  { id: 'obj1044', name: 'red tv', slot: 'decor', price: 26, shop: 'grove' },
+  { id: 'obj1045', name: 'ash pot', slot: 'decor', price: 30, shop: 'market' },
+  { id: 'obj1046', name: 'red pot', slot: 'decor', price: 34, shop: 'dock' },
+  { id: 'obj1047', name: 'spotted rug', slot: 'decor', price: 38, shop: 'grove' },
+  { id: 'obj1048', name: 'wooden drawers', slot: 'decor', price: 42, shop: 'market' },
+  { id: 'obj1049', name: 'green rug', slot: 'decor', price: 46, shop: 'dock' },
+  { id: 'obj1050', name: 'bamboo lamp', slot: 'decor', price: 10, shop: 'grove' },
+  { id: 'obj1058', name: 'umbrella stand', slot: 'decor', price: 42, shop: 'market' },
+  { id: 'obj1059', name: 'owl carving', slot: 'decor', price: 46, shop: 'dock' },
+  { id: 'obj1060', name: 'cat carving', slot: 'decor', price: 10, shop: 'grove' },
+  { id: 'obj1061', name: 'green clock', slot: 'decor', price: 14, shop: 'market' },
+  { id: 'obj1062', name: 'wood clock', slot: 'decor', price: 18, shop: 'dock' },
+  { id: 'obj1063', name: 'purple statue', slot: 'decor', price: 22, shop: 'grove' },
+  { id: 'obj1064', name: 'blue statue', slot: 'decor', price: 26, shop: 'market' },
+  { id: 'obj1065', name: 'wood statue', slot: 'decor', price: 30, shop: 'dock' },
+  { id: 'obj1066', name: 'blue sofa', slot: 'decor', price: 34, shop: 'grove' },
+  { id: 'obj1067', name: 'blue chair', slot: 'decor', price: 38, shop: 'market' },
+  { id: 'obj1068', name: 'log couch', slot: 'decor', price: 42, shop: 'dock' },
+  { id: 'obj1069', name: 'green chair', slot: 'decor', price: 46, shop: 'grove' },
+  { id: 'obj1070', name: 'grey chair', slot: 'decor', price: 10, shop: 'market' },
+  { id: 'obj1071', name: 'teal chair', slot: 'decor', price: 14, shop: 'dock' },
+  { id: 'obj1072', name: 'garden bench', slot: 'decor', price: 18, shop: 'grove' },
+  { id: 'obj1073', name: 'rose bench', slot: 'decor', price: 22, shop: 'market' },
+  { id: 'obj1501', name: 'sun poster', slot: 'decor', price: 14, shop: 'dock' },
+  { id: 'obj1502', name: 'palm poster', slot: 'decor', price: 18, shop: 'grove' },
+  { id: 'obj1503', name: 'fire poster', slot: 'decor', price: 22, shop: 'market' },
+  { id: 'obj1504', name: 'tapestry', slot: 'decor', price: 26, shop: 'dock' },
+  { id: 'obj1505', name: 'green curtains', slot: 'decor', price: 30, shop: 'grove' },
+  { id: 'obj1506', name: 'red curtains', slot: 'decor', price: 34, shop: 'market' },
+  { id: 'obj1507', name: 'blue curtains', slot: 'decor', price: 38, shop: 'dock' },
+  { id: 'obj1508', name: 'vine curtains', slot: 'decor', price: 42, shop: 'grove' },
+  { id: 'obj1509', name: 'palm curtains', slot: 'decor', price: 46, shop: 'market' },
+  { id: 'obj1510', name: 'festival curtains', slot: 'decor', price: 10, shop: 'dock' },
+  { id: 'obj1511', name: 'orange curtains', slot: 'decor', price: 14, shop: 'grove' },
+  { id: 'obj1512', name: 'silk curtains', slot: 'decor', price: 18, shop: 'market' },
+]
 
-const ink = '#442d36'
-const wood = '#c37740'
-const gold = '#ffd454'
-const cream = '#fff5dc'
-
-function path(d: string, fill = 'none') {
-  return `<path d="${d}" fill="${fill}"/>`
-}
-
-function dot(x: number, y: number, r: number, fill: string) {
-  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`
-}
-
-function charm(shape: string) {
-  return path('M10 27 Q50 94 90 27') +
-    [16, 27, 38, 62, 73, 84].map(x => dot(x, 60 - (x - 50) ** 2 / 48, 6, gold)).join('') +
-    `<g transform="translate(50 67) scale(.57) translate(-50 -50)">${shape}</g>`
-}
-
-type Design = [Item['shop'], Item['slot'], string, number, string]
-
-function designs(color: string, shade: string, light: string): Design[] {
-  const star = path('M50 8 62 36 94 39 69 59 77 90 50 73 23 90 31 59 6 39 38 36Z', color) + dot(50, 51, 10, light)
-  const flower = path('M32 32C26 1 74 1 68 32C101 18 103 68 74 61C94 91 51 99 50 74C42 102 5 84 26 61C-3 69 1 18 32 32Z', color) + dot(50, 50, 16, gold)
-  const leaf = path('M26 78 Q3 22 86 11 Q86 95 26 78Z', color) + path('M14 89 70 30 M36 65 36 45 M50 51 69 51')
-  const gem = path('M9 38 29 14H71L91 38 50 89Z', color) + path('M9 38H91L50 89Z', shade) + path('M33 38 50 14 67 38 50 89Z', light)
-  const ball = dot(50, 50, 37, color) + path('M15 39Q48 60 82 32 M51 13Q24 47 55 87') + dot(34, 29, 6, light)
-  const shell = path('M34 85Q-9 49 13 36Q11 16 32 22Q50 1 68 22Q89 16 87 36Q109 49 66 85Z', color) + path('M13 36 40 74 32 22 M87 36 60 74 68 22') + path('M30 86Q50 57 70 86Z', light)
-  const fish = path('M71 41 92 22V78L71 59Q39 93 6 50Q39 7 71 41Z', color) + path('M40 47Q80 38 51 64Z', shade) + dot(25, 46, 4, ink)
-  const band = path('M16 54Q50 47 84 54L85 69Q50 62 15 69Z', shade)
-  const stick = path('M24 91 16 85 66 19 74 25Z', wood)
-  const pot = path('M21 52H79L70 85Q50 93 30 85Z', color) + path('M18 51H82V63H18Z', shade) + path('M32 68 41 77 50 68 59 77 68 68')
-  const bloom = `<g transform="translate(25 4) scale(.5)">${flower}</g>`
-
-  return [
-    ['market', 'hat', 'sun hat', 10, path('M19 60Q20 18 50 20Q80 18 81 60Z', color) + band + path('M5 78Q6 48 50 61Q94 48 95 78Q50 67 5 78Z', light)],
-    ['market', 'hat', 'fruit crown', 26, path('M17 62 9 23 35 42 50 11 65 42 91 23 83 62Z', color) + band + dot(50, 49, 10, light)],
-    ['market', 'hat', 'sun visor', 14, path('M15 58Q13 15 53 22Q83 26 84 58Z', color) + path('M42 25Q57 34 51 55') + band + path('M39 65Q77 51 95 72Q63 83 39 65Z', light)],
-    ['market', 'neck', 'jewel', 24, charm(gem)],
-    ['market', 'neck', 'sunburst', 18, charm(star)],
-    ['market', 'neck', 'pearl', 12, charm(ball)],
-    ['market', 'hand', 'beach ball', 8, ball],
-    ['market', 'hand', 'fruit punch', 12, path('M52 44 64 13H86') + path('M21 35H79L68 86H32Z', color) + path('M23 48Q38 38 52 50T77 48L68 86H32Z', shade) + dot(26, 31, 17, gold) + path('M18 22 34 40 M18 40 34 22')],
-    ['market', 'hand', 'ice pop', 10, path('M44 61H56V87Q50 96 44 87Z', wood) + path('M25 69V35C25 2 75 2 75 35V69Z', color) + path('M25 43Q35 56 45 44T75 44V69H25Z', shade) + dot(39, 28, 5, light)],
-    ['market', 'decor', 'festival drum', 24, path('M18 30H82L76 80Q50 95 24 80Z', color) + path('M23 42 36 74 50 44 64 74 77 42') + path('M18 30C18 6 82 6 82 30C82 51 18 51 18 30Z', cream)],
-    ['market', 'decor', 'pillow', 16, path('M13 20Q50 33 87 20Q77 50 87 80Q50 67 13 80Q23 50 13 20Z', color) + path('M31 50 50 33 69 50 50 67Z', shade) + dot(50, 50, 5, gold)],
-    ['market', 'decor', 'paper lantern', 30, path('M37 15H63V87H37Z', wood) + dot(50, 50, 34, color) + path('M44 18Q19 50 44 82 M56 18Q81 50 56 82 M19 38H81 M19 62H81')],
-
-    ['dock', 'hat', 'captain hat', 22, path('M19 56Q-8 25 50 15Q108 25 81 56Z', color) + path('M15 60Q50 94 85 60Z', ink) + band + dot(50, 42, 10, gold)],
-    ['dock', 'hat', 'privateer hat', 28, path('M21 68 6 31Q25 53 34 28Q50 4 66 28Q75 53 94 31L79 68Z', shade) + path('M16 48Q50 73 84 48L79 68H21Z', color) + dot(50, 39, 8, cream)],
-    ['dock', 'hat', 'sailor wrap', 10, path('M68 55Q101 31 93 58L81 59Q99 68 85 82L67 61Z', shade) + path('M16 59Q12 18 47 21Q83 18 80 59Z', color) + band + dot(38, 38, 6, light)],
-    ['dock', 'neck', 'scallop', 10, charm(shell)],
-    ['dock', 'neck', 'reef fish', 18, charm(fish)],
-    ['dock', 'neck', 'life ring', 16, charm(dot(50, 50, 37, color) + dot(50, 50, 17, light) + path('M23 25 38 38 M62 62 77 75 M23 75 38 62 M62 38 77 25'))],
-    ['dock', 'hand', 'oar', 14, stick + path('M44 38Q59 13 77 8L92 23Q84 46 61 52Z', color) + path('M56 41 77 21')],
-    ['dock', 'hand', 'surfboard', 24, path('M13 79Q26 15 87 8Q87 66 27 91Z', color) + path('M33 33 66 64 55 73 25 46Z', light) + path('M21 83 79 18')],
-    ['dock', 'hand', 'spyglass', 20, path('M13 72 66 15 85 38 24 85Z', wood) + path('M33 47 67 13 88 39 50 67Z', color) + path('M58 16 69 7 95 37 83 46Z M7 69 17 60 36 82 25 91Z', gold)],
-    ['dock', 'decor', 'treasure chest', 36, path('M12 80V38Q12 16 30 16H70Q88 16 88 38V80Z', color) + path('M12 44H88V56H12Z M21 18H31V80H21Z M69 18H79V80H69Z', gold) + dot(50, 51, 10, shade)],
-    ['dock', 'decor', 'model boat', 32, path('M50 10V68 M50 12 14 59H50Z', color) + path('M57 26 83 59H57Z', light) + path('M7 67H93L73 86H25Z', shade)],
-    ['dock', 'decor', 'shell seat', 38, shell + path('M16 69C16 48 84 48 84 69C84 93 16 93 16 69Z', light)],
-
-    ['grove', 'hat', 'bloom band', 14, band + `<g transform="translate(-24 15)">${bloom}</g><g transform="translate(24 15)">${bloom}</g><g transform="translate(0 7)">${bloom}</g>`],
-    ['grove', 'hat', 'leaf crest', 20, `<g transform="translate(100 0) scale(-1 1)">${leaf}</g>` + leaf + band],
-    ['grove', 'hat', 'mushroom cap', 24, path('M7 65Q24 -23 80 32L94 65Q50 56 7 65Z', color) + dot(32, 44, 8, light) + dot(59, 31, 9, light) + dot(75, 49, 5, light)],
-    ['grove', 'neck', 'hibiscus', 10, charm(flower)],
-    ['grove', 'neck', 'palm leaf', 12, charm(leaf)],
-    ['grove', 'neck', 'tusk', 22, charm(path('M24 14H74Q79 64 18 88Q48 55 24 14Z', light) + path('M20 10H78V32H20Z', color))],
-    ['grove', 'hand', 'blossom wand', 16, stick + `<g transform="translate(17 0)">${bloom}</g>`],
-    ['grove', 'hand', 'torch', 22, stick + path('M48 44Q39 19 66 6L63 24 88 15Q94 59 48 44Z', color) + path('M51 44 69 30 65 45Z', light)],
-    ['grove', 'hand', 'kite', 14, path('M45 66Q6 53 21 89') + path('M15 34 53 7 86 39 46 81Z', color) + path('M15 34 53 7 46 81 86 39Z', shade)],
-    ['grove', 'decor', 'planter', 16, path('M50 60Q7 54 13 20Q37 20 42 36Q31 17 50 6Q68 19 58 36Q63 20 87 20Q93 54 50 60Z', '#7ac948') + pot],
-    ['grove', 'decor', 'hibiscus vase', 26, path('M50 33V56 M50 53Q24 52 20 32Q43 30 50 53Z', '#7ac948') + bloom + pot],
-    ['grove', 'decor', 'guardian mask', 32, path('M18 14Q50 25 82 14V59Q80 80 50 92Q20 80 18 59Z', color) + path('M25 34 43 42Q34 59 25 34Z M75 34 57 42Q66 59 75 34Z', cream) + path('M50 39 60 60H40Z M35 68H65Q50 84 35 68Z', shade)],
-  ]
-}
-
-export const items: Item[] = []
-const icons = new Map<string, string>()
-
-for (const [index, [theme, color, shade, light]] of palettes.entries()) {
-  for (const [shop, slot, design, basePrice, drawing] of designs(color, shade, light)) {
-    const name = `${theme} ${design}`
-    const id = name.replaceAll(' ', '-')
-    items.push({ id, name, slot, price: basePrice + index * 5, shop })
-    icons.set(id, drawing)
-  }
-}
-
-export function icon(item: Item): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
-    <g stroke="${ink}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${icons.get(item.id) ?? ''}</g>
-  </svg>`
+export function icon(item: Item) {
+  const index = items.indexOf(item)
+  const x = index % 16 * 76 + 3
+  const y = Math.floor(index / 16) * 76 + 3
+  return `<i class="thumbnail" style="background-position:-${x}px -${y}px"></i>`
 }
