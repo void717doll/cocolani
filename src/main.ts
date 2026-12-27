@@ -427,7 +427,7 @@ function controls() {
     show.setAttribute('aria-pressed', String(reveal))
     highlight()
   })
-  const menu = button('Menu', 83, 19, () => {
+  function menu() {
     const dialog = panel(t('Menu'))
     dialog.classList.add('island-menu')
     const links = document.createElement('section')
@@ -447,12 +447,7 @@ function controls() {
     entry('Help', 'Help', () => guide(0))
     entry('Tutorial Island', 'Travel', () => travel('tutorial_island'))
     entry('Login', 'Logout', () => location.assign('/login'))
-  })
-  menu.className = 'hud-link'
-  menu.textContent = t('Menu')
-  const login = button('Login', 189, 19, () => location.assign('/login'))
-  login.className = 'hud-link'
-  login.textContent = t('Login')
+  }
   button('Profile', 300, 42, () => {
     const dialog = panel(account?.name ?? t('Guest'))
     dialog.classList.add('island-menu')
@@ -462,6 +457,8 @@ function controls() {
     summary.style.gridColumn = '1 / -1'
     list.append(summary)
     dialog.append(list)
+    choice(list, t('Menu'), () => { dialog.close(); menu() })
+    choice(list, t('Login'), () => location.assign('/login'))
     choice(list, account ? 'Players & mail' : 'Sign in / Register', () => {
       dialog.close()
       openSocial()
