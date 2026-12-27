@@ -74,3 +74,22 @@ dialog.island-map {
 }
 .island-map button:hover { filter: brightness(1.1) }
 .island-map button:active { transform: translateY(2px); box-shadow: none }
+.island-map .islands {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  container-type: inline-size;
+}
+.islands button { flex: 1; background: #e4f4ec }
+.islands i {
+  display: block;
+  margin: 0 auto;
+  width: 43.56cqw;
+  height: 30.06cqw;
+  background: url(/sheets/interface.png) -0.54cqw -109.62cqw / 184.32cqw 140.22cqw;
+}
+.islands button:last-child i {
+  width: 39.96cqw;
+  height: 28.8cqw;
+  background-position: -45.18cqw -109.62cqw;
+}

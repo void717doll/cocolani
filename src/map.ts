@@ -12,9 +12,20 @@ export function showMap(current: string, travel: (id: string) => void) {
       <h2>Island map</h2>
       <button aria-label="Close map">×</button>
     </header>
+    <div class="islands">
+      <button data-island="jungle_village"><i></i>Jungle Centre</button>
+      <button data-island="volcano_village"><i></i>Volcano Centre</button>
+    </div>
     <div class="destinations"></div>`
   dialog.querySelector('button')!.onclick = () => dialog.close()
   dialog.onclose = () => dialog.remove()
+
+  for (const shortcut of dialog.querySelectorAll<HTMLButtonElement>('[data-island]')) {
+    shortcut.onclick = () => {
+      dialog.close()
+      travel(shortcut.dataset.island!)
+    }
+  }
 
   const grid = dialog.querySelector('.destinations')!
   for (const [id, { name }] of Object.entries(rooms)) {
