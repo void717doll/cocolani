@@ -1,0 +1,90 @@
+dialog.catalog {
+  box-sizing: border-box;
+  width: min(740px, 96vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: clamp(10px, 2vw, 20px);
+  margin: auto;
+  color: #4a2a20;
+  background: #fff4d6;
+  border: 4px solid #4a2a20;
+  border-radius: 25px;
+  box-shadow: 0 6px #4a2a20, inset 0 -6px #efd197;
+  font: inherit;
+  font-weight: 800;
+}
+.catalog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.catalog::backdrop { background: #14262785 }
+.catalog-heading, .catalog-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.catalog h2 {
+  margin: 0;
+  font-size: clamp(20px, 4vw, 30px);
+}
+.catalog button, .catalog select {
+  font: inherit;
+  font-size: 15px;
+  padding: 5px 10px;
+  cursor: pointer;
+  border: 2px solid #4a2a20;
+  border-radius: 12px;
+  box-shadow: 0 2px #4a2a20;
+  background: #fffcf0;
+  color: inherit;
+  min-height: 36px;
+}
+.catalog button {
+  background: #08766d;
+  color: white;
+}
+.catalog-heading button {
+  background: #bd4733;
+  font-size: 24px;
+  line-height: 1;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.catalog button:disabled {
+  background: #77695f;
+  cursor: default;
+}
+.catalog button:enabled:hover { filter: brightness(1.12) }
+.catalog button:enabled:active { transform: translateY(2px); box-shadow: none }
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(142px, 47%), 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 2px 6px;
+}
+.catalog-grid p { grid-column: 1 / -1; text-align: center }
+.catalog-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 5px 12px;
+  border: 2px solid #dbb984;
+  border-radius: 16px;
+  background: #fffaf0;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.catalog-item svg { width: 76px; height: 76px }
+.catalog-item span { max-width: 145px; margin-bottom: auto }
+.catalog-item button { width: min(100%, 145px); padding-inline: 3px }
+@media (max-height: 440px) {
+  .catalog[open] { gap: 4px; padding: 8px }
+  .catalog-item svg { width: 48px; height: 48px }
+}

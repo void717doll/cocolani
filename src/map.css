@@ -1,0 +1,76 @@
+dialog.island-map {
+  box-sizing: border-box;
+  width: min(650px, 96vw, 125dvh);
+  max-width: none;
+  max-height: 94dvh;
+  padding: clamp(10px, 2vw, 20px);
+  margin: auto;
+  color: #4a2a20;
+  background: #fff4d6;
+  border: 4px solid #4a2a20;
+  border-radius: 25px;
+  box-shadow: 0 6px #4a2a20, inset 0 -6px #efd197;
+  font: inherit;
+  font-weight: 800;
+}
+.island-map::backdrop { background: #14262785 }
+.island-map header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.island-map h2 {
+  margin: 0;
+  font-size: clamp(20px, 4vw, 30px);
+}
+.island-map button {
+  position: relative;
+  overflow: hidden;
+  padding: 0 0 5px;
+  font: inherit;
+  font-size: clamp(14px, 3vw, 19px);
+  color: inherit;
+  background: #fffcf0;
+  border: 2px solid #4a2a20;
+  border-radius: 15px;
+  box-shadow: 0 2px #4a2a20;
+  cursor: pointer;
+}
+.island-map header button {
+  background: #bd4733;
+  color: white;
+  font-size: 24px;
+  line-height: 1;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.island-map .destinations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 14px);
+  padding-bottom: 6px;
+}
+.island-map img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  margin-bottom: 5px;
+  border-bottom: 2px solid #4a2a20;
+}
+.island-map span {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  background: #08766d;
+  border: 2px solid white;
+  color: white;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+.island-map button:hover { filter: brightness(1.1) }
+.island-map button:active { transform: translateY(2px); box-shadow: none }

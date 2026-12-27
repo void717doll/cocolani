@@ -1,0 +1,80 @@
+import type { Item } from './items'
+
+type GameState = {
+  coins: number
+  owned: string[]
+  equipped: Partial<Record<'hat' | 'hand' | 'neck', string>>
+  decor: { id: string, x: number, y: number }[]
+}
+
+const key = 'island.save.v1'
+
+function load(): GameState {
+  const game: GameState = { coins: 500, owned: [], equipped: {}, decor: [] }
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
+    if (!saved) return game
+    if (Number.isSafeInteger(saved.coins) && saved.coins >= 0) game.coins = saved.coins
+    if (Array.isArray(saved.owned)) {
+      game.owned = saved.owned.filter((id: unknown) => typeof id === 'string')
+    }
+    for (const slot of ['hat', 'hand', 'neck'] as const) {
+      const id = saved.equipped?.[slot]
+      if (game.owned.includes(id)) game.equipped[slot] = id
+    }
+    if (Array.isArray(saved.decor)) {
+      for (const piece of saved.decor) {
+        if (game.owned.includes(piece?.id) && Number.isFinite(piece.x) && Number.isFinite(piece.y)) {
+          game.decor.push({ id: piece.id, x: piece.x, y: piece.y })
+        }
+      }
+    }
+  } catch {
+    // storage can be blocked or contain an unreadable save
+  }
+  return game
+}
+
+export const state = load()
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(state))
+  } catch {
+    console.warn('island progress is only available for this session')
+  }
+}
+
+export function buy(item: Item): boolean {
+  if (state.owned.includes(item.id) || state.coins < item.price) return false
+  state.coins -= item.price
+  state.owned.push(item.id)
+  save()
+  return true
+}
+
+export function equip({ id, slot }: Item) {
+  if (slot === 'decor' || !state.owned.includes(id)) return
+  if (state.equipped[slot] === id) delete state.equipped[slot]
+  else state.equipped[slot] = id
+  save()
+}
+
+export function place(item: Item, x: number, y: number) {
+  if (item.slot !== 'decor' || !state.owned.includes(item.id)) return
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return
+  state.decor = state.decor.filter(piece => piece.id !== item.id)
+  state.decor.push({ id: item.id, x, y })
+  save()
+}
+
+export function remove(item: Item) {
+  state.decor = state.decor.filter(piece => piece.id !== item.id)
+  save()
+}
+
+export function collect(amount: number) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) return
+  state.coins += amount
+  save()
+}
