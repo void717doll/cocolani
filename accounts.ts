@@ -1,3 +1,4 @@
+import { validColour } from './src/colours.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -181,6 +182,12 @@ export function openAccounts(path = process.env.COCOLANI_DB || join(homedir(), '
         p.owned.push(id)
       } else if (data.type === 'look') {
         if (!['1M','1F','2M','2F'].includes(String(data.look))) throw Error('Invalid character.')
+        for (const part of ['mask', 'limbs'] as const) {
+          const colour = data[part]
+          if (colour === undefined) continue
+          if (!validColour(colour)) throw Error('Invalid colour.')
+          p[part] = colour
+        }
         p.look = String(data.look)
         p.onboarded = true
       } else if (data.type === 'gem') {

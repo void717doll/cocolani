@@ -1,3 +1,4 @@
+import { validColour } from './src/colours.ts'
 import { moderate } from './moderation.ts'
 import { randomInt } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
@@ -25,7 +26,8 @@ function cookie(req: IncomingMessage) {
 function parse(text: string) {
   const data = JSON.parse(text)
   if (!data || typeof data !== 'object') return
-  const { room, x, y, facing, frame, look, equipped, say } = data
+  const { room, x, y, facing, frame, look, equipped, say, mask = '', limbs = '' } = data
+  if (!validColour(mask) || !validColour(limbs)) return
   if (typeof room !== 'string' || !Object.hasOwn(rooms, room)) return
   if (![x, y].every(value => Number.isFinite(value) && value >= 0 && value <= 4096)) return
   if (!Number.isInteger(facing) || facing < 0 || facing > 8) return
@@ -40,7 +42,7 @@ function parse(text: string) {
     if (slots.get(item) !== slot) return
     outfit[slot] = item
   }
-  return { room, x, y, facing, frame, look, equipped: outfit, say: say?.trim() }
+  return { room, x, y, facing, frame, look, mask, limbs, equipped: outfit, say: say?.trim() }
 }
 
 type Snapshot = Omit<NonNullable<ReturnType<typeof parse>>, 'say'> & { id: number }

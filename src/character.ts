@@ -1,3 +1,5 @@
+import { preview } from './avatar'
+import { colours } from './colours'
 import { choice, panel } from './activities'
 import { arabic } from './language'
 import { changeLook, state } from './state'
@@ -26,8 +28,40 @@ export function character(first: boolean, finish: (tutorial: boolean) => void) {
     card.prepend(document.createElement('i'))
   }
   select(selected)
+  const paint = { mask: state.mask ?? '', limbs: state.limbs ?? '' }
+  function redraw() {
+    for (const [id] of looks) {
+      cards.querySelector('#look-' + id + ' i')!.replaceChildren(preview(id, paint.mask, paint.limbs))
+    }
+  }
+  redraw()
+  const names = arabic
+    ? ['الأصل', 'أخضر', 'أحمر', 'برتقالي', 'أصفر', 'فيروزي', 'أزرق', 'بنفسجي', 'وردي', 'بني']
+    : ['Original', 'Green', 'Red', 'Orange', 'Yellow', 'Teal', 'Blue', 'Purple', 'Pink', 'Brown']
+  for (const part of ['mask', 'limbs'] as const) {
+    const row = document.createElement('div')
+    row.className = 'palette'
+    const label = part === 'mask' ? (arabic ? 'القناع' : 'Mask') : (arabic ? 'الجسم' : 'Body')
+    row.append(label)
+    for (const [index, colour] of colours.entries()) {
+      const button = document.createElement('button')
+      button.title = label + ' · ' + names[index]
+      button.setAttribute('aria-label', button.title)
+      button.setAttribute('aria-pressed', String(paint[part] === colour))
+      if (colour) button.style.backgroundColor = colour
+      else button.textContent = '↺'
+      button.onclick = () => {
+        paint[part] = colour
+        row.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false')
+        button.setAttribute('aria-pressed', 'true')
+        redraw()
+      }
+      row.append(button)
+    }
+    dialog.append(row)
+  }
   function accept(tutorial: boolean) {
-    changeLook(selected)
+    changeLook(selected, paint.mask, paint.limbs)
     dialog.close()
     finish(tutorial)
   }

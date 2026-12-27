@@ -111,7 +111,7 @@
   gap: 5px;
 }
 .island-menu section button { display: flex; align-items: center; gap: 7px; text-align: start }
-.character section { display: flex; gap: 2%; margin: 18% 9% 4%; height: 36% }
+.character section { display: flex; gap: 2%; margin: 16% 9% 2%; height: 29% }
 .character section button {
   width: 24%;
   display: flex;
@@ -127,11 +127,25 @@
   background: transparent url(/sheets/symbols-10.webp) 99.847% 44.214% / 2300% 1277.5% no-repeat;
 }
 .character section button[aria-pressed=true] { outline: 3px solid #ffe874; box-shadow: 0 0 0 5px #694826 }
-.character i { display: block; height: 63%; background-repeat: no-repeat }
-#look-1M i { aspect-ratio: 50/90; background-image: url(/sheets/avatar.png); background-size: 1536% 858.89%; background-position: .418% .44% }
-#look-1F i { aspect-ratio: 54/83; background-image: url(/sheets/characters.png); background-size: 2592.59% 1363.86%; background-position: .223% .286% }
-#look-2M i { aspect-ratio: 52/88; background-image: url(/sheets/characters.png); background-size: 2692.31% 1286.36%; background-position: 8.976% 35.92% }
-#look-2F i { aspect-ratio: 51/82; background-image: url(/sheets/characters.png); background-size: 2745.1% 1380.49%; background-position: 13.195% 73.143% }
+.character i { display: block; height: 63% }
+.character canvas { height: 100%; width: auto; background: transparent }
+.character .palette {
+  display: grid;
+  grid-template-columns: 16% repeat(10, 1fr);
+  gap: 1%;
+  margin: 0 10%;
+  font-size: min(3vw, 15px);
+  align-items: center;
+}
+.character .palette button {
+  aspect-ratio: 1;
+  border: 2px solid #52301c;
+  border-radius: 50%;
+  margin: 5% 0;
+  padding: 0;
+  font-size: inherit;
+}
+.character .palette button[aria-pressed=true] { outline: 2px solid #fff5aa; box-shadow: 0 0 0 4px #613b22 }
 .character > button { width: 70%; margin: 2% auto; padding: 1.6%; font-size: min(3.5vw, 16px) }
 .character > button:first-of-type { background: #375c35; color: #fff7c6 }
 .activity:is(.guide,.character,.island-menu) section button:hover, .character > button:hover { filter: brightness(1.12) }

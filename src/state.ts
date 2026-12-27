@@ -1,8 +1,11 @@
+import { validColour } from './colours.ts'
 import type { Item } from './items'
 
 export type GameState = {
   onboarded?: boolean
   look: string
+  mask?: string
+  limbs?: string
   coins: number
   owned: string[]
   equipped: Partial<Record<'hat' | 'hand' | 'hair', string>>
@@ -16,6 +19,8 @@ function load(): GameState {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (!saved) return game
+    if (validColour(saved.mask)) game.mask = saved.mask
+    if (validColour(saved.limbs)) game.limbs = saved.limbs
     game.onboarded = saved.onboarded === true
     if (['1M', '1F', '2M', '2F'].includes(saved.look)) game.look = saved.look
     if (Number.isSafeInteger(saved.coins) && saved.coins >= 0) game.coins = saved.coins
@@ -88,10 +93,12 @@ export function collect(amount: number) {
   save()
 }
 
-export function changeLook(look: string) {
+export function changeLook(look: string, mask: string, limbs: string) {
+  state.mask = mask
+  state.limbs = limbs
   state.look = look
   state.onboarded = true
-  if (account) sendCommand('look', {look})
+  if (account) sendCommand('look', {look, mask, limbs})
   save()
 }
 
@@ -120,6 +127,6 @@ export function playerKey(base: string) {
 
 export function setAccount(profile: Account | null) {
   account = profile
-  const { look, coins, owned, equipped, decor, onboarded } = profile ?? load()
-  Object.assign(state, { look, coins, owned, equipped, decor, onboarded })
+  const { look, mask, limbs, coins, owned, equipped, decor, onboarded } = profile ?? load()
+  Object.assign(state, { look, mask, limbs, coins, owned, equipped, decor, onboarded })
 }
