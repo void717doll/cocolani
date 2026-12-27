@@ -53,11 +53,13 @@ dialog.island-map {
   gap: clamp(8px, 2vw, 14px);
   padding-bottom: 6px;
 }
-.island-map img {
+.island-map .destinations i {
   display: block;
   width: 100%;
   aspect-ratio: 16/9;
-  object-fit: cover;
+  background: url(/sheets/map.webp) no-repeat;
+  background-size: 611.25% 826.666667%;
+  box-sizing: content-box;
   margin-bottom: 5px;
   border-bottom: 2px solid #4a2a20;
 }

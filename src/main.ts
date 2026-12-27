@@ -2,11 +2,11 @@ import { connectGuests } from './guests'
 import { interactTutorial, tutorialAt } from './tutorial'
 import { activitiesMenu, enterRoom, personAt, talk, toggleSound } from './activities'
 import './style.css'
-import { Application, Assets, Container, Sprite, Texture, type Spritesheet } from 'pixi.js'
+import { Application, Assets, Container, Sprite, type Spritesheet } from 'pixi.js'
 import { createAvatar } from './avatar'
 import { items, type Item } from './items'
 import { collect, place, state, changeLook } from './state'
-import { rooms, showMap } from './map'
+import { loadRoomArt, rooms, showMap } from './map'
 import { catalog } from './catalog'
 import { gather, progress } from './quest'
 import { direction, navigation, walk, type Point } from './walk'
@@ -118,9 +118,8 @@ async function travel(id: string) {
   hint.hidden = bubble.hidden = true
   const base = '/world/' + id
   try {
-    const [back, front, mask] = await Promise.all([
-      Assets.load<Texture>(base + '.webp'),
-      rooms[id].front ? Assets.load<Texture>(base + '-front.webp') : Texture.EMPTY,
+    const [{back, front}, mask] = await Promise.all([
+      loadRoomArt(id),
       readMask(base + '.png'),
     ])
     const previous = room

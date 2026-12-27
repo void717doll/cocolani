@@ -5,10 +5,19 @@ import { items } from '../src/items.ts'
 
 function sheet(name) {
   const { frames, meta } = JSON.parse(readFileSync('public/sheets/' + name + '.json'))
-  const png = readFileSync('public/sheets/' + meta.image)
-  assert.equal(png[25], 6, name + ' should be rgba')
-  assert.equal(png.readUInt32BE(16), meta.size.w)
-  assert.equal(png.readUInt32BE(20), meta.size.h)
+  const file = readFileSync('public/sheets/' + meta.image)
+  if (meta.image.endsWith('.webp')) {
+    assert.equal(file.toString('ascii', 12, 16), 'VP8L')
+    const size = file.readUInt32LE(21)
+    assert.equal((size & 0x3fff) + 1, meta.size.w)
+    assert.equal(((size >>> 14) & 0x3fff) + 1, meta.size.h)
+    assert.ok(size & (1 << 28), name + ' needs alpha')
+    assert.ok(meta.size.w <= 2048 && meta.size.h <= 2048)
+  } else {
+    assert.equal(file[25], 6, name + ' should be rgba')
+    assert.equal(file.readUInt32BE(16), meta.size.w)
+    assert.equal(file.readUInt32BE(20), meta.size.h)
+  }
   for (const {frame: {x,y,w,h}} of Object.values(frames)) {
     assert.ok(x >= 3 && y >= 3 && w > 0 && h > 0)
     assert.ok(x + w + 3 <= meta.size.w && y + h + 3 <= meta.size.h)
@@ -36,18 +45,53 @@ test('all avatar frames and equipped directions have padded rgba textures', () =
 test('room textures, collision maps and exit destinations exist', () => {
   const rooms = JSON.parse(readFileSync('src/rooms.json'))
   assert.equal(Object.keys(rooms).length, 48)
-  for (const [id, room] of Object.entries(rooms)) {
-    const base = 'public/world/' + id
-    assert.ok(existsSync(base + '.webp') && existsSync(base + '.png'), id)
-    if (room.front) assert.ok(existsSync(base + '-front.webp'), id)
+  const world = JSON.parse(readFileSync('src/world.json'))
+  const thumbnails = sheet('map')
+  const atlases = {}
+  for (const [i, id] of Object.keys(rooms).entries()) {
+    const room = rooms[id]
+    const {sheet: page, width, height, ...frame} = world[id]
+    const frames = atlases[page] ??= sheet('world-' + page)
+    assert.deepEqual(frames[id].frame, frame)
+    assert.equal(Boolean(frames[id + '-front']), room.front)
+    if (room.front) {
+      assert.equal(frames[id + '-front'].frame.w, frame.w)
+      assert.equal(frames[id + '-front'].frame.h, frame.h)
+    }
+    assert.deepEqual(thumbnails[id].frame, {
+      x: 3 + i % 6 * 326, y: 3 + Math.floor(i / 6) * 186, w: 320, h: 180,
+    })
+    assert.ok(existsSync('public/world/' + id + '.png'), id)
     for (const next of Object.values(room.exits)) assert.ok(rooms[next], next)
   }
 })
 
 test('the browser package only contains static art, audio and atlas data', () => {
   for (const file of readdirSync('public', { recursive: true, withFileTypes: true })) {
-    if (file.isFile()) assert.match(file.name, /\.(png|webp|json|mp3)$/)
+    if (!file.isFile()) continue
+    assert.match(file.name, /\.(png|webp|json|mp3)$/)
   }
   assert.equal(Object.keys(sheet('characters')).length, 300)
   assert.ok(sheet('arcade').temple)
+})
+
+test('interface sprites have unique frame ids and padded rgba textures', () => {
+  const ids = new Set()
+  for (let i = 0; i < 8; i++) {
+    for (const [id, sprite] of Object.entries(sheet('gui-' + i))) {
+      assert.ok(!ids.has(id))
+      ids.add(id)
+      const { x, y, w, h } = sprite.spriteSourceSize
+      assert.ok(x >= 0 && y >= 0 && x + w <= sprite.sourceSize.w && y + h <= sprite.sourceSize.h)
+      assert.equal(w, sprite.frame.w)
+      assert.equal(h, sprite.frame.h)
+    }
+  }
+  assert.equal(ids.size, 657)
+})
+
+test('interface sheets contain every packed control frame', () => {
+  let count = 0
+  for (let i = 0; i < 8; i++) count += Object.keys(sheet('gui-' + i)).length
+  assert.equal(count, 657)
 })

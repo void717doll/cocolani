@@ -1,0 +1,434 @@
+{
+  "home_tribe1_exterior": {
+    "sheet": 0,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "home_tribe1_interior": {
+    "sheet": 0,
+    "x": 3,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "home_tribe2_exterior": {
+    "sheet": 0,
+    "x": 909,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "home_tribe2_interior": {
+    "sheet": 0,
+    "x": 3,
+    "y": 1521,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle1": {
+    "sheet": 0,
+    "x": 909,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle2": {
+    "sheet": 1,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle3": {
+    "sheet": 1,
+    "x": 909,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle_furniturestore": {
+    "sheet": 1,
+    "x": 3,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle_leisure": {
+    "sheet": 1,
+    "x": 909,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle_leisure_outlet": {
+    "sheet": 2,
+    "x": 3,
+    "y": 3,
+    "w": 1650,
+    "h": 680,
+    "width": 1812,
+    "height": 1698
+  },
+  "jungle_lighthouse": {
+    "sheet": 2,
+    "x": 3,
+    "y": 689,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1698
+  },
+  "jungle_path1": {
+    "sheet": 2,
+    "x": 909,
+    "y": 689,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1698
+  },
+  "jungle_path2": {
+    "sheet": 3,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "jungle_path3": {
+    "sheet": 3,
+    "x": 3,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "jungle_path4": {
+    "sheet": 3,
+    "x": 909,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "jungle_path5": {
+    "sheet": 4,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle_path6": {
+    "sheet": 4,
+    "x": 909,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle_temple": {
+    "sheet": 4,
+    "x": 3,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle_temple_corridor1": {
+    "sheet": 4,
+    "x": 909,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "jungle_temple_corridor2": {
+    "sheet": 5,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "jungle_temple_corridor3": {
+    "sheet": 5,
+    "x": 3,
+    "y": 509,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "jungle_temple_corridor4": {
+    "sheet": 5,
+    "x": 909,
+    "y": 509,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "jungle_turn": {
+    "sheet": 6,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1856,
+    "height": 2024
+  },
+  "jungle_village": {
+    "sheet": 6,
+    "x": 3,
+    "y": 1015,
+    "w": 1850,
+    "h": 500,
+    "width": 1856,
+    "height": 2024
+  },
+  "mbc_marbles": {
+    "sheet": 7,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "noman_marbles": {
+    "sheet": 7,
+    "x": 909,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "noman_midbridge": {
+    "sheet": 7,
+    "x": 3,
+    "y": 509,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "noman_summerbeach": {
+    "sheet": 8,
+    "x": 3,
+    "y": 3,
+    "w": 1850,
+    "h": 500,
+    "width": 1856,
+    "height": 1518
+  },
+  "tutorial_island": {
+    "sheet": 8,
+    "x": 3,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1856,
+    "height": 1518
+  },
+  "volcano_bridge": {
+    "sheet": 9,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "volcano_furniture": {
+    "sheet": 9,
+    "x": 3,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "volcano_junkyard1": {
+    "sheet": 9,
+    "x": 909,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "volcano_junkyard2": {
+    "sheet": 9,
+    "x": 909,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "volcano_leisure": {
+    "sheet": 10,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "volcano_mountain1": {
+    "sheet": 10,
+    "x": 3,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "volcano_mountain2": {
+    "sheet": 10,
+    "x": 909,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "volcano_mountain3": {
+    "sheet": 10,
+    "x": 3,
+    "y": 1521,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "volcano_mountain4": {
+    "sheet": 10,
+    "x": 909,
+    "y": 1521,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "volcano_mountain5": {
+    "sheet": 11,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "volcano_path1": {
+    "sheet": 11,
+    "x": 3,
+    "y": 509,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "volcano_path2": {
+    "sheet": 11,
+    "x": 909,
+    "y": 509,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "volcano_temple1": {
+    "sheet": 11,
+    "x": 909,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 1518
+  },
+  "volcano_temple2": {
+    "sheet": 12,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "volcano_tunnel1": {
+    "sheet": 12,
+    "x": 909,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "volcano_tunnel2": {
+    "sheet": 12,
+    "x": 3,
+    "y": 1015,
+    "w": 900,
+    "h": 500,
+    "width": 1812,
+    "height": 2024
+  },
+  "volcano_tunnel3": {
+    "sheet": 13,
+    "x": 3,
+    "y": 3,
+    "w": 900,
+    "h": 500,
+    "width": 906,
+    "height": 1518
+  },
+  "volcano_tunnel4": {
+    "sheet": 13,
+    "x": 3,
+    "y": 509,
+    "w": 900,
+    "h": 500,
+    "width": 906,
+    "height": 1518
+  },
+  "volcano_village": {
+    "sheet": 14,
+    "x": 3,
+    "y": 3,
+    "w": 1850,
+    "h": 500,
+    "width": 1856,
+    "height": 1012
+  }
+}

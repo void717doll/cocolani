@@ -1,7 +1,15 @@
+import { Assets, type Spritesheet, Texture } from 'pixi.js'
+import world from './world.json'
 import './map.css'
 import data from './rooms.json'
 
 export const rooms: Record<string, { name: string, spawn: number[], entries: Record<string, number[]>, exits: Record<string, string>, front: boolean }> = data
+
+export async function loadRoomArt(id: string): Promise<{ back: Texture, front: Texture }> {
+  const { sheet } = world[id as keyof typeof world]
+  const { textures } = await Assets.load<Spritesheet>('/sheets/world-' + sheet + '.json')
+  return { back: textures[id], front: textures[id + '-front'] ?? Texture.EMPTY }
+}
 
 export function showMap(current: string, travel: (id: string) => void) {
   const dialog = document.createElement('dialog')
@@ -28,9 +36,13 @@ export function showMap(current: string, travel: (id: string) => void) {
   }
 
   const grid = dialog.querySelector('.destinations')!
-  for (const [id, { name }] of Object.entries(rooms)) {
+  for (const [i, id] of Object.keys(rooms).entries()) {
     const button = document.createElement('button')
-    button.innerHTML = `<img loading="lazy" src="/world/${id}.webp" alt="">${name}`
+    const preview = document.createElement('i')
+    const x = 3 + i % 6 * 326
+    const y = 3 + Math.floor(i / 6) * 186
+    preview.style.backgroundPosition = `${100 * x / (1956 - 320)}% ${100 * y / (1488 - 180)}%`
+    button.append(preview, rooms[id].name)
     if (id === current) {
       button.setAttribute('aria-current', 'location')
       button.insertAdjacentHTML('beforeend', '<span>You are here</span>')
