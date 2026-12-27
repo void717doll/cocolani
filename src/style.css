@@ -17,7 +17,7 @@ main {
 #world canvas, #world { position: absolute; inset: 0; width: 100%; height: 100% }
 canvas { touch-action: none }
 button { font: inherit; cursor: pointer; padding: 0; background: transparent; border: none }
-nav button, #balance, #location, form, #notice, #bubble, #hint { position: absolute; font-size: 1.45cqw }
+nav button, #balance, #location, form, #notice, #hint { position: absolute; font-size: 1.45cqw }
 nav button { translate: -50% -50%; width: 3.7%; height: 5.6%; border-radius: 50% }
 nav button:hover, #balance:hover { background: #ffde5840 }
 #balance { right: 6.1%; width: 8.2%; top: 90.8%; height: 2.6%; background: #d5ddc6; border-radius: 1em }
@@ -25,7 +25,7 @@ nav button:hover, #balance:hover { background: #ffde5840 }
 form { left: 31%; top: 89.8%; width: 38%; height: 3.4%; display: flex }
 form input { width: 85%; border: none; background: transparent; color: white; font: inherit }
 form button { width: 15% }
-#notice, #bubble, #hint {
+#notice, #hint {
   color: #201909;
   border: 2px solid #40290f;
   border-radius: .65em;
@@ -36,8 +36,7 @@ form button { width: 15% }
   overflow-wrap: anywhere;
 }
 #notice { left: 50%; top: 20% }
-#bubble, #hint { pointer-events: none; text-align: center }
-#bubble { background: white }
+#hint { pointer-events: none; text-align: center }
 #hint { font-size: 1.3cqw; white-space: nowrap }
 #highlights { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 nav button:hover, nav button:focus-visible, nav button[aria-pressed=true] {

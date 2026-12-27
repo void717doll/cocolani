@@ -1,5 +1,6 @@
+import { speak } from './speech'
 import { logChat } from './panels'
-import { Container, Text } from 'pixi.js'
+import { Container, Text, type Texture } from 'pixi.js'
 import { createAvatar } from './avatar'
 import { account, bind, state } from './state'
 
@@ -18,18 +19,15 @@ type Update = {
   say?: string
 }
 
-export function connectGuests(actor: Container, render: () => void, social: (data: import('./social').Packet) => void) {
+export function connectGuests(actor: Container, bubble: Texture, render: () => void, social: (data: import('./social').Packet) => void) {
   const layer = new Container()
   let room = ''
   let facing = 0
   let frame = 0
   const guests = new Map<number, Promise<Guest>>()
-  const timers = new Map<number, number>()
   let socket: WebSocket | undefined
 
   function remove(id: number) {
-    clearTimeout(timers.get(id))
-    timers.delete(id)
     guests.get(id)?.then(guest => {
       guest.actor.destroy({ children: true })
       render()
@@ -63,20 +61,7 @@ export function connectGuests(actor: Container, render: () => void, social: (dat
     }
     if (update.say) {
       logChat(update.name ?? 'Guest', update.say)
-      clearTimeout(timers.get(id))
-      guest.actor.getChildByLabel('speech')?.destroy()
-      const speech = new Text({
-        text: update.say,
-        style: { fontSize: 15, fill: 'white', stroke: { color: '#171813', width: 4 }, wordWrap: true, wordWrapWidth: 220, breakWords: true },
-      })
-      speech.label = 'speech'
-      speech.anchor.set(.5, 1)
-      speech.y = -96
-      guest.actor.addChild(speech)
-      timers.set(id, window.setTimeout(() => {
-        speech.destroy()
-        render()
-      }, 4500))
+      speak(guest.actor, bubble, update.say, render)
     }
     render()
   }

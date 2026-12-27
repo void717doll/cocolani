@@ -1,3 +1,4 @@
+import { speak } from './speech'
 import { character } from './character'
 import { logChat, panels, quality } from './panels'
 import { objectsIn } from './objects'
@@ -7,7 +8,7 @@ import { t } from './language'
 import { openSocial, receiveSocial } from './social'
 import { storySpots, storyAt, interactStory, storyLog } from './story'
 import { connectGuests } from './guests'
-import { tutorialSpots, interactTutorial, tutorialAt } from './tutorial'
+import { chestStage, tutorialSpots, interactTutorial, tutorialAt } from './tutorial'
 import { sound, people, play, panel, choice, activitiesMenu, enterRoom, personAt, talk, toggleSound } from './activities'
 import './style.css'
 import { Application, Assets, Container, Sprite, type Spritesheet } from 'pixi.js'
@@ -22,7 +23,8 @@ import { direction, navigation, walk, type Point } from './walk'
 const element = (id: string) => document.getElementById(id)!
 const notice = element('notice')
 const hint = element('hint')
-const bubble = element('bubble')
+const chest = new Sprite()
+let storeArt: Spritesheet
 const app = new Application()
 const scene = new Container()
 const background = new Sprite()
@@ -47,7 +49,6 @@ let facing = 0
 let elapsed = 0
 let wave = 0
 let timeout = 0
-let speechTimeout = 0
 let pan = 0
 let cameraX = 0
 let cameraY = 0
@@ -74,8 +75,6 @@ function camera(x: number, y: number) {
   cameraY = Math.max(0, Math.min(background.height - (room === 'jungle_leisure_outlet' ? 595 : 500), y))
   scene.position.set(20 - cameraX, 37 - cameraY)
   if (reveal) highlight()
-  bubble.style.left = (player.actor.x + scene.x) / 9.25 + '%'
-  bubble.style.top = (player.actor.y + scene.y - 94) / 6 + '%'
 }
 
 function drawDecor() {
@@ -90,7 +89,15 @@ function drawDecor() {
   }
 }
 
+function updateChest() {
+  chest.visible = room === 'tutorial_island'
+  if (!chest.visible) return
+  const stage = chestStage()
+  chest.texture = storeArt.textures[stage === 'empty' || stage === 'open' ? stage : 'locked']
+}
+
 function refresh() {
+  updateChest()
   element('balance').textContent = String(state.coins)
   player.dress()
   guests.publish(room, facing, 0)
@@ -139,7 +146,9 @@ async function travel(id: string) {
   destination = ''
   pickup = false
   wave = pan = facing = 0
-  hint.hidden = bubble.hidden = true
+  hint.hidden = true
+  for (const child of player.actor.children.filter(child => child.label === 'speech')) child.destroy({children: true})
+  for (const child of chest.removeChildren()) child.destroy({children: true})
   const base = '/world/' + id
   try {
     const [{back, front}, mask] = await Promise.all([
@@ -279,7 +288,21 @@ function move(event: PointerEvent) {
     refresh()
     return
   }
-  if (room === 'tutorial_island' && interactTutorial(p.x, p.y, message, () => travel(market))) return
+  if (room === 'tutorial_island') {
+    const part = tutorialAt(p.x, p.y)
+    if (part) {
+      cancel()
+      for (const child of chest.removeChildren()) child.destroy({children: true})
+    }
+    const feedback = part === 'chest'
+      ? (text: string) => speak(chest, storeArt.textures.bubble, text, () => app.render(), 23)
+      : message
+    if (interactTutorial(p.x, p.y, feedback, () => travel(market))) {
+      updateChest()
+      app.render()
+      return
+    }
+  }
   if (interactStory(room, p.x, p.y, message, play)) {
     highlight()
     return
@@ -367,14 +390,11 @@ function controls() {
   const map = () => showMap(room, travel)
   const input = document.querySelector('main form input') as HTMLInputElement
   function say(text: string) {
-    bubble.textContent = text.trim().slice(0, 72)
-    bubble.hidden = !bubble.textContent
-    if (bubble.textContent) {
-      logChat(account?.name ?? 'Guest', bubble.textContent)
-      guests.send(bubble.textContent)
-    }
-    clearTimeout(speechTimeout)
-    speechTimeout = window.setTimeout(() => bubble.hidden = true, 4500)
+    const words = text.trim().slice(0, 72)
+    if (!words) return
+    logChat(account?.name ?? 'Guest', words)
+    guests.send(words)
+    speak(player.actor, storeArt.textures.bubble, words, () => app.render())
   }
   const guide = (tab: number) => panels(message, say, tab)
   function toolbar(label: string, x: number, y: number, action: () => void) {
@@ -388,7 +408,9 @@ function controls() {
   }
   const main = document.querySelector('main')!
   new ResizeObserver(([entry]) => {
-    main.style.setProperty('--hud-scale', String(entry.contentRect.width / 925))
+    const scale = entry.contentRect.width / 925
+    main.style.setProperty('--hud-scale', String(scale))
+    document.body.style.setProperty('--shop-scale', String(Math.min(innerWidth / 550, innerHeight / 408, Math.max(1, scale))))
   }).observe(main)
   toolbar('Chat history', 212, 551, () => guide(2))
   toolbar('Quick chat', 247, 551, () => guide(1))
@@ -519,7 +541,10 @@ async function start() {
       if (tutorial) travel('tutorial_island')
     })
   }
-  guests = connectGuests(player.actor, () => app.render(), data => receiveSocial(data, () => {
+  storeArt = await Assets.load<Spritesheet>('/sheets/store.json')
+  chest.anchor.set(21 / 46, 24 / 40)
+  chest.position.set(507, 219)
+  guests = connectGuests(player.actor, storeArt.textures.bubble, () => app.render(), data => receiveSocial(data, () => {
     if (room) {
       objects = objectsIn(room)
       refresh()
@@ -527,7 +552,7 @@ async function start() {
       showGame()
     }
   }, message))
-  scene.addChild(background, furniture, gem, guests.layer, player.actor, foreground)
+  scene.addChild(background, furniture, chest, gem, guests.layer, player.actor, foreground)
   app.ticker.maxFPS = 21
   app.ticker.add(ticker => update(ticker.deltaMS / 1000))
   await travel(market)

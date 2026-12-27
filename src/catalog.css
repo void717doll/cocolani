@@ -1,89 +1,77 @@
-dialog.catalog {
-  box-sizing: border-box;
-  width: min(740px, 96vw);
-  max-width: none;
-  max-height: 92dvh;
-  padding: clamp(10px, 2vw, 20px);
-  margin: auto;
-  color: #4a2a20;
-  background: #fff4d6;
-  border: 4px solid #4a2a20;
-  border-radius: 25px;
-  box-shadow: 0 6px #4a2a20, inset 0 -6px #efd197;
-  font: inherit;
-  font-weight: 800;
-}
-.catalog[open] {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.catalog::backdrop { background: #14262785 }
-.catalog-heading, .catalog-tools {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.catalog h2 {
-  margin: 0;
-  font-size: clamp(20px, 4vw, 30px);
-}
-.catalog button, .catalog select {
-  font: inherit;
-  font-size: 15px;
-  padding: 5px 10px;
-  cursor: pointer;
-  border: 2px solid #4a2a20;
-  border-radius: 12px;
-  box-shadow: 0 2px #4a2a20;
-  background: #fffcf0;
-  color: inherit;
-  min-height: 36px;
-}
-.catalog button {
-  background: #08766d;
-  color: white;
-}
-.catalog-heading button {
-  background: #bd4733;
-  font-size: 24px;
-  line-height: 1;
-  border-radius: 50%;
-  width: 38px;
-  height: 38px;
+dialog.catalog, dialog.purchase {
+  position: fixed;
   padding: 0;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  color: #261e09;
+  background: transparent url(/sheets/store.png) -3px -3px no-repeat;
+  font: 12px Arial, sans-serif;
+  width: 529px;
+  height: 390px;
+  overflow: hidden;
+  zoom: var(--shop-scale, 1);
 }
-.catalog button:disabled {
-  background: #77695f;
-  cursor: default;
+.catalog::backdrop { background: #111b1726 }
+.purchase::backdrop { background: #111b1766 }
+.catalog h2, .purchase header {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  margin: 0;
+  color: white;
+  text-transform: uppercase;
+  font: 12px/17px Arial, sans-serif;
 }
-.catalog button:enabled:hover { filter: brightness(1.12) }
-.catalog button:enabled:active { transform: translateY(2px); box-shadow: none }
+.catalog output { position: absolute; top: 19px; right: 52px; color: #fff9c9 }
+.catalog select {
+  position: absolute;
+  top: 16px;
+  left: 214px;
+  width: 110px;
+  font: inherit;
+  border: 1px solid #e1dcb1;
+  background: #746537;
+  color: white;
+  border-radius: 6px;
+}
+.catalog button, .purchase button { position: absolute; text-transform: uppercase; line-height: 24px; color: #160e00 }
+.catalog button:enabled:hover, .purchase button:hover { background: #fff9ac4d; border-radius: 8px }
+.catalog button:disabled { background: #71683c70; cursor: default }
+.catalog .close { top: 12px; left: 486px; width: 32px; height: 29px }
+.catalog .prev, .catalog .next { top: 350px; height: 26px; width: 25px; border-radius: 50% }
+.catalog .prev { left: 219px }
+.catalog .next { left: 278px }
+.catalog .page { position: absolute; left: 242px; top: 357px; width: 38px; text-align: center; direction: ltr }
 .catalog-grid {
+  position: absolute;
+  left: 20px;
+  top: 49px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(142px, 47%), 1fr));
-  gap: 8px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 4px 2px 6px;
+  grid-template-columns: repeat(4,114px);
+  gap: 6px 9px;
 }
-.catalog-grid p { grid-column: 1 / -1; text-align: center }
+.catalog-grid p { grid-column: 1 / -1; text-align: center; font-size: 16px; margin-top: 125px }
 .catalog-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 5px 12px;
-  border: 2px solid #dbb984;
-  border-radius: 16px;
-  background: #fffaf0;
+  position: relative;
+  height: 148px;
+  background: url(/sheets/store.png) -541px -3px no-repeat;
   text-align: center;
-  font-size: 15px;
-  line-height: 1.15;
 }
-.catalog-item .thumbnail { width: 70px; height: 70px; background-image: url(/sheets/catalog.png) }
-.catalog-item span { max-width: 145px; margin-bottom: auto }
-.catalog-item button { width: min(100%, 145px); padding-inline: 3px }
-@media (max-height: 440px) {
-  .catalog[open] { gap: 4px; padding: 8px }
+.catalog-item .thumbnail, .purchase .thumbnail {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  top: 2px;
+  left: 22px;
+  background-image: url(/sheets/catalog.png);
+  transform: scale(.84);
 }
+.catalog-item span { position: absolute; top: 76px; right: 48px }
+.catalog-item strong { position: absolute; top: 95px; left: 5px; width: 104px; font: 11px/17px Arial, sans-serif }
+.catalog-item button { top: 116px; left: 30px; width: 55px; height: 25px; font-size: 11px }
+dialog.purchase { width: 370px; height: 243px; background-position: -3px -399px }
+.purchase .thumbnail { top: 66px; left: 150px }
+.purchase strong { position: absolute; top: 51px; width: 100%; text-align: center; left: 0 }
+.purchase span { position: absolute; top: 138px; right: 180px }
+.purchase button { top: 162px; left: 158px; width: 54px; height: 25px }

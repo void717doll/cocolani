@@ -100,3 +100,7 @@ test('login and registration art includes both join signs', () => {
   const frames = sheet('signin')
   assert.deepEqual(Object.keys(frames), ['signin', 'register', 'register-ar', 'paper', 'masks'])
 })
+
+test('store, speech and tutorial chest sprites', () => {
+  assert.deepEqual(Object.keys(sheet('store')).sort(), ['bubble', 'empty', 'locked', 'open', 'purchased', 'shop', 'slot'])
+})

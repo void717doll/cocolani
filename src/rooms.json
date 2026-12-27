@@ -551,8 +551,8 @@
   "tutorial_island": {
     "name": "Tutorial Island1",
     "spawn": [
-      499,
-      254
+      360,
+      260
     ],
     "exits": {},
     "front": false,

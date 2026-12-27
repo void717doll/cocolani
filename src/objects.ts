@@ -268,7 +268,6 @@ export function objectsIn(room: string): SceneObject[] {
       })
       break
     case 'tutorial_island':
-      clue(507, 219, words('chest', 'صندوق'), words('look for a paddle, vine, plank and leaf on the beach', 'ابحث على الشاطئ عن مجداف وكرمة ولوح وورقة'))
       pickup(215, 315, words('island token', 'رمز الجزيرة'), 'token', () => words('island token collected', 'جمعت رمز الجزيرة'))
       break
     case 'volcano_bridge':
